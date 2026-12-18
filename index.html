@@ -500,7 +500,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">💾 Copia de seguridad y versión</h3>
-          <p class="text-[11px] text-slate-400">Versión v4.3 · Guardado local en iPhone</p>
+          <p class="text-[11px] text-slate-400">Versión v4.4 · Guardado local en iPhone</p>
         </div>
         <button onclick="closeModal('backupModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
       </div>
@@ -1989,25 +1989,44 @@
       const parsed = JSON.parse(cleaned);
       if (!parsed || typeof parsed !== 'object') throw new Error('Formato inválido');
 
-      const restoredDays = parsed.days && typeof parsed.days === 'object' ? parsed.days : {};
+      // Compatibilidad con copias envueltas en { app, exportedAt, version, data: {...} } y formato plano
+      const payload = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+
+      const restoredDays = (payload.days && typeof payload.days === 'object') ? payload.days : {};
       // Compatibilidad con copias antiguas sin diccionario 'days'
-      if (Object.keys(restoredDays).length === 0 && Array.isArray(parsed.log) && parsed.log.length > 0) {
-        restoredDays[parsed.currentDate || getTodayKey()] = {
-          mode: parsed.mode || 'training',
-          log: parsed.log,
-          water: parsed.water || 0,
-          twoCoffees: !!parsed.twoCoffees,
-          supplementsTaken: parsed.supplementsTaken || [],
-          flareMode: !!parsed.flareMode
+      if (Object.keys(restoredDays).length === 0 && Array.isArray(payload.log) && payload.log.length > 0) {
+        restoredDays[payload.currentDate || getTodayKey()] = {
+          mode: payload.mode || 'training',
+          log: payload.log,
+          water: payload.water || 0,
+          twoCoffees: !!payload.twoCoffees,
+          supplementsTaken: payload.supplementsTaken || [],
+          flareMode: !!payload.flareMode
         };
       }
 
+      // Asegurar que todos los días restaurados tienen el campo twoCoffees normalizado
+      Object.keys(restoredDays).forEach(k => {
+        if (restoredDays[k] && typeof restoredDays[k] === 'object') {
+          restoredDays[k].twoCoffees = !!restoredDays[k].twoCoffees;
+          if (!Array.isArray(restoredDays[k].log)) restoredDays[k].log = [];
+          if (!Array.isArray(restoredDays[k].supplementsTaken)) restoredDays[k].supplementsTaken = [];
+        }
+      });
+
       state = {
         ...state,
-        ...parsed,
+        mode: payload.mode || state.mode,
+        activeMeal: payload.activeMeal || state.activeMeal,
+        activeCategory: payload.activeCategory || state.activeCategory,
+        flareMode: !!payload.flareMode,
+        plantsResetDate: payload.plantsResetDate || null,
+        customFoods: Array.isArray(payload.customFoods) ? payload.customFoods : state.customFoods,
+        customSupplements: Array.isArray(payload.customSupplements) ? payload.customSupplements : state.customSupplements,
+        collapsed: { ...state.collapsed, ...(payload.collapsed || {}) },
         goals: {
-          training: { ...DEFAULT_GOALS.training, ...(parsed.goals && parsed.goals.training) },
-          rest:     { ...DEFAULT_GOALS.rest,     ...(parsed.goals && parsed.goals.rest) }
+          training: { ...DEFAULT_GOALS.training, ...(payload.goals && payload.goals.training) },
+          rest:     { ...DEFAULT_GOALS.rest,     ...(payload.goals && payload.goals.rest) }
         },
         days: restoredDays
       };
