@@ -500,7 +500,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">💾 Copia de seguridad y versión</h3>
-          <p class="text-[11px] text-slate-400">Versión v4.4 · Guardado local en iPhone</p>
+          <p class="text-[11px] text-slate-400">Versión v4.5 · Guardado local en iPhone</p>
         </div>
         <button onclick="closeModal('backupModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
       </div>
@@ -598,12 +598,15 @@
     // Alimentos ricos o liberadores de histamina a vigilar durante brotes activos de neurodermitis
     const HISTAMINE_FOOD_IDS = new Set([
       'parmesano', 'espinacas', 'choco85', 'chucrut', 'kimchi',
-      'sardinas', 'aguacate', 'miso', 'tempeh', 'naranja'
+      'sardinas', 'aguacate', 'miso', 'tempeh', 'naranja', 'berenjena'
     ]);
 
     // Reglas para el contador semanal de 30 plantas distintas (excluye aceites extraídos)
     const NON_PLANT_IDS = new Set(['aove', 'aceite-coco']);
-    const PLANT_EXTRA_IDS = new Set(['tempeh', 'tofu', 'curcuma', 'te-verde', 'choco85', 'chucrut', 'kimchi', 'miso']);
+    const PLANT_EXTRA_IDS = new Set([
+      'tempeh', 'tofu', 'curcuma', 'te-verde', 'choco85', 'chucrut', 'kimchi', 'miso',
+      'canela', 'menta', 'albahaca', 'oregano', 'romero', 'perejil', 'cilantro', 'manzanilla'
+    ]);
 
     function isPlantFood(food) {
       if (!food || NON_PLANT_IDS.has(food.id)) return false;
@@ -685,14 +688,19 @@
       { id: 'avena-sg',    name: 'Avena sin gluten (en seco)',      cat: 'Carbohidratos', kcal: 379, p: 13.2,c: 67.7,f: 6.5, unit: 'g', defaultQty: 60,  step: 10, tags: ['Fibra soluble', 'Gut Lining'] },
       { id: 'quinoa',      name: 'Quinoa cocida',                   cat: 'Carbohidratos', kcal: 120, p: 4.4, c: 21.3,f: 1.9, unit: 'g', defaultQty: 180, step: 25, tags: ['Fibra soluble'] },
       { id: 'sarraceno',   name: 'Trigo sarraceno cocido',          cat: 'Carbohidratos', kcal: 92,  p: 3.4, c: 19.9,f: 0.6, unit: 'g', defaultQty: 180, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'mijo',        name: 'Mijo cocido (Hirse)',             cat: 'Carbohidratos', kcal: 119, p: 3.5, c: 23.7,f: 1.0, unit: 'g', defaultQty: 180, step: 25, tags: ['Fibra soluble', 'Gut Lining'] },
       { id: 'lenteja-roja',name: 'Lenteja roja pelada cocida',      cat: 'Carbohidratos', kcal: 116, p: 9.0, c: 20.1,f: 0.4, unit: 'g', defaultQty: 100, step: 25, tags: ['Fibra soluble', 'Almidón resistente'] },
       { id: 'platano-v',   name: 'Plátano ligeramente verde',       cat: 'Carbohidratos', kcal: 89,  p: 1.1, c: 22.8,f: 0.3, unit: 'g', defaultQty: 110, step: 25, tags: ['Almidón resistente', 'Fibra soluble', 'Gut Lining'] },
 
       // FRUTAS Y VERDURAS
       { id: 'arandanos',   name: 'Arándanos',                       cat: 'Frutas y Verduras', kcal: 57,  p: 0.7, c: 14.5,f: 0.3, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Fibra soluble', 'Gut Lining'] },
       { id: 'frambuesas',  name: 'Frambuesas',                      cat: 'Frutas y Verduras', kcal: 52,  p: 1.2, c: 11.9,f: 0.7, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'moras',       name: 'Moras',                           cat: 'Frutas y Verduras', kcal: 43,  p: 1.4, c: 9.6, f: 0.5, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Fibra soluble', 'Gut Lining'] },
       { id: 'granada',     name: 'Granada (granos)',                cat: 'Frutas y Verduras', kcal: 83,  p: 1.7, c: 18.7,f: 1.2, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Gut Lining'] },
+      { id: 'uvas-negras', name: 'Uvas negras',                     cat: 'Frutas y Verduras', kcal: 69,  p: 0.7, c: 18.1,f: 0.2, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Gut Lining'] },
       { id: 'kiwi',        name: 'Kiwi',                            cat: 'Frutas y Verduras', kcal: 61,  p: 1.1, c: 14.7,f: 0.5, unit: 'g',  defaultQty: 75,  step: 25, tags: ['Fibra soluble', 'Polifenoles'] },
+      { id: 'pera',        name: 'Pera fresca',                     cat: 'Frutas y Verduras', kcal: 57,  p: 0.4, c: 15.2,f: 0.1, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble', 'Polifenoles'] },
+      { id: 'caqui',       name: 'Caqui (Persimon)',                cat: 'Frutas y Verduras', kcal: 70,  p: 0.6, c: 18.6,f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble', 'Polifenoles'] },
       { id: 'higo',        name: 'Higo fresco (~50g/ud)',           cat: 'Frutas y Verduras', kcal: 37,  p: 0.4, c: 9.6, f: 0.2, unit: 'ud', defaultQty: 1,   step: 1,  gramsPerUnit: 50, quickBtns: [{label:'+1 ud', qty:1}, {label:'+2 uds', qty:2}], tags: ['Fibra soluble', 'Polifenoles'] },
       { id: 'datiles',     name: 'Dátiles sin hueso (~20g/ud)',     cat: 'Frutas y Verduras', kcal: 56,  p: 0.5, c: 15.0,f: 0.0, unit: 'ud', defaultQty: 1,   step: 1,  gramsPerUnit: 20, quickBtns: [{label:'+1 ud', qty:1}, {label:'+2 uds', qty:2}], tags: ['Polifenoles', 'Fibra soluble'] },
       { id: 'manzana-f',   name: 'Manzana fresca (sin asar)',       cat: 'Frutas y Verduras', kcal: 52,  p: 0.3, c: 13.8,f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
@@ -709,6 +717,10 @@
       { id: 'pepino',      name: 'Pepino',                          cat: 'Frutas y Verduras', kcal: 15,  p: 0.7, c: 3.6, f: 0.1, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble'] },
       { id: 'alcachofas',  name: 'Alcachofas cocidas',              cat: 'Frutas y Verduras', kcal: 53,  p: 2.9, c: 12.0,f: 0.3, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble', 'Gut Lining'] },
       { id: 'col-roja-manz',name: 'Col roja con manzana',           cat: 'Frutas y Verduras', kcal: 48,  p: 1.2, c: 9.5, f: 0.4, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble', 'Gut Lining'] },
+      { id: 'calabaza',    name: 'Calabaza cocida / asada',         cat: 'Frutas y Verduras', kcal: 40,  p: 1.0, c: 9.0, f: 0.1, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble'] },
+      { id: 'hinojo',      name: 'Hinojo (Fenchel)',                cat: 'Frutas y Verduras', kcal: 31,  p: 1.2, c: 7.3, f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble', 'Polifenoles'] },
+      { id: 'judias-verdes',name: 'Judías verdes cocidas',          cat: 'Frutas y Verduras', kcal: 35,  p: 1.9, c: 7.9, f: 0.3, unit: 'g',  defaultQty: 150, step: 25, tags: ['Fibra soluble', 'Gut Lining'] },
+      { id: 'berenjena',   name: 'Berenjena cocida / asada',        cat: 'Frutas y Verduras', kcal: 35,  p: 0.8, c: 8.7, f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
 
       // GRASAS Y SEMILLAS
       { id: 'aguacate',    name: 'Aguacate',                        cat: 'Grasas y Semillas', kcal: 160, p: 2.0, c: 8.5, f: 14.7,unit: 'g', defaultQty: 150, step: 25, tags: ['Fibra soluble', 'Gut Lining'] },
@@ -718,9 +730,13 @@
       { id: 'pipas-gira',  name: 'Pipas de girasol',                cat: 'Grasas y Semillas', kcal: 584, p: 20.8,c: 20.0,f: 51.5,unit: 'g', defaultQty: 25,  step: 5,  tags: [] },
       { id: 'lino',        name: 'Semillas de lino molido',         cat: 'Grasas y Semillas', kcal: 534, p: 18.3,c: 28.9,f: 42.2,unit: 'g', defaultQty: 15,  step: 5,  tags: ['Omega-3', 'Fibra soluble', 'Gut Lining'] },
       { id: 'chia',        name: 'Semillas de chía',                cat: 'Grasas y Semillas', kcal: 486, p: 16.5,c: 42.1,f: 30.7,unit: 'g', defaultQty: 15,  step: 5,  tags: ['Omega-3', 'Fibra soluble', 'Gut Lining'] },
+      { id: 'canamo',      name: 'Semillas de cáñamo (Hanfsamen)',  cat: 'Grasas y Semillas', kcal: 553, p: 31.6,c: 8.7, f: 48.8,unit: 'g', defaultQty: 15,  step: 5,  tags: ['Omega-3', 'Gut Lining'] },
+      { id: 'sesamo',      name: 'Semillas de sésamo / Tahini',     cat: 'Grasas y Semillas', kcal: 595, p: 17.0,c: 21.2,f: 53.8,unit: 'g', defaultQty: 15,  step: 5,  tags: ['Fibra soluble', 'Polifenoles'] },
       { id: 'nueces',      name: 'Nueces',                          cat: 'Grasas y Semillas', kcal: 654, p: 15.2,c: 13.7,f: 65.2,unit: 'g', defaultQty: 20,  step: 5,  tags: ['Omega-3', 'Polifenoles'] },
       { id: 'nuez-brasil', name: 'Nuez de Brasil (Selenio)',        cat: 'Grasas y Semillas', kcal: 656, p: 14.3,c: 12.3,f: 66.4,unit: 'g', defaultQty: 10,  step: 5,  quickBtns: [{label:'+1 ud (5g)', qty:5}, {label:'+2 uds (10g)', qty:10}], tags: ['Gut Lining'] },
       { id: 'almendras',   name: 'Almendras',                       cat: 'Grasas y Semillas', kcal: 579, p: 21.2,c: 21.6,f: 49.9,unit: 'g', defaultQty: 20,  step: 5,  tags: ['Fibra soluble'] },
+      { id: 'pistachos',   name: 'Pistachos naturales',             cat: 'Grasas y Semillas', kcal: 560, p: 20.2,c: 27.2,f: 45.3,unit: 'g', defaultQty: 20,  step: 5,  tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'anacardos',   name: 'Anacardos naturales',             cat: 'Grasas y Semillas', kcal: 553, p: 18.2,c: 30.2,f: 43.9,unit: 'g', defaultQty: 20,  step: 5,  tags: ['Almidón resistente', 'Fibra soluble'] },
 
       // FERMENTADOS Y EXTRAS DE GUT LINING
       { id: 'caldo-huesos',name: 'Caldo de huesos',                 cat: 'Fermentados y Extras', kcal: 18,  p: 4.0, c: 0.2, f: 0.2, unit: 'ml', defaultQty: 250, step: 50, tags: ['Gut Lining'] },
@@ -733,7 +749,15 @@
       { id: 'choco85',     name: 'Chocolate negro >85%',            cat: 'Fermentados y Extras', kcal: 598, p: 9.0, c: 22,  f: 48,  unit: 'g',  defaultQty: 15,  step: 5,  tags: ['Polifenoles'] },
       { id: 'chucrut',     name: 'Chucrut sin pasteurizar',         cat: 'Fermentados y Extras', kcal: 19,  p: 0.9, c: 4.3, f: 0.1, unit: 'g',  defaultQty: 40,  step: 20, tags: ['Probióticos', 'Fibra soluble'] },
       { id: 'kimchi',      name: 'Kimchi vegano',                   cat: 'Fermentados y Extras', kcal: 20,  p: 1.1, c: 3.5, f: 0.3, unit: 'g',  defaultQty: 40,  step: 20, tags: ['Probióticos', 'Polifenoles'] },
-      { id: 'miso',        name: 'Sopa de miso (sin hervir)',       cat: 'Fermentados y Extras', kcal: 35,  p: 2.5, c: 4.0, f: 1.0, unit: 'ml', defaultQty: 250, step: 50, tags: ['Probióticos', 'Gut Lining'] }
+      { id: 'miso',        name: 'Sopa de miso (sin hervir)',       cat: 'Fermentados y Extras', kcal: 35,  p: 2.5, c: 4.0, f: 1.0, unit: 'ml', defaultQty: 250, step: 50, tags: ['Probióticos', 'Gut Lining'] },
+      { id: 'canela',      name: 'Canela de Ceilán',                cat: 'Fermentados y Extras', kcal: 247, p: 4.0, c: 80.6,f: 1.2, unit: 'g',  defaultQty: 3,   step: 1,  tags: ['Polifenoles'] },
+      { id: 'menta',       name: 'Menta fresca',                    cat: 'Fermentados y Extras', kcal: 44,  p: 3.3, c: 8.4, f: 0.7, unit: 'g',  defaultQty: 5,   step: 5,  tags: ['Polifenoles', 'Gut Lining'] },
+      { id: 'albahaca',    name: 'Albahaca fresca',                 cat: 'Fermentados y Extras', kcal: 23,  p: 3.2, c: 2.7, f: 0.6, unit: 'g',  defaultQty: 5,   step: 5,  tags: ['Polifenoles'] },
+      { id: 'oregano',     name: 'Orégano',                         cat: 'Fermentados y Extras', kcal: 265, p: 9.0, c: 68.9,f: 4.3, unit: 'g',  defaultQty: 2,   step: 1,  tags: ['Polifenoles'] },
+      { id: 'romero',      name: 'Romero',                          cat: 'Fermentados y Extras', kcal: 131, p: 3.3, c: 20.7,f: 5.9, unit: 'g',  defaultQty: 2,   step: 1,  tags: ['Polifenoles'] },
+      { id: 'perejil',     name: 'Perejil fresco',                  cat: 'Fermentados y Extras', kcal: 36,  p: 3.0, c: 6.3, f: 0.8, unit: 'g',  defaultQty: 5,   step: 5,  tags: ['Polifenoles'] },
+      { id: 'cilantro',    name: 'Cilantro fresco',                 cat: 'Fermentados y Extras', kcal: 23,  p: 2.1, c: 3.7, f: 0.5, unit: 'g',  defaultQty: 5,   step: 5,  tags: ['Polifenoles'] },
+      { id: 'manzanilla',  name: 'Infusión de manzanilla / hinojo', cat: 'Fermentados y Extras', kcal: 1,   p: 0,   c: 0.2, f: 0,   unit: 'ml', defaultQty: 250, step: 50, tags: ['Polifenoles', 'Gut Lining'] }
     ];
 
     // =========================================================================
@@ -793,12 +817,17 @@
       'avena-sg':     { vitB: 28, ca: 5, p: 55, mg: 42, k: 11, fe: 30, zn: 36, se: 48, cu: 55 },
       'quinoa':       { vitE: 5, vitB: 12, p: 18, mg: 16, k: 5, fe: 10, zn: 11, cu: 20 },
       'sarraceno':    { vitB: 10, p: 10, mg: 14, k: 3, fe: 6, zn: 6, cu: 16 },
+      'mijo':         { vitB: 10, p: 14, mg: 11, k: 2, fe: 5, zn: 9, cu: 18 },
       'lenteja-roja': { vitB: 22, p: 22, mg: 10, k: 10, fe: 22, zn: 12, cu: 28 },
       'platano-v':    { vitB: 14, vitC: 11, mg: 7, k: 10, cu: 9 },
       'arandanos':    { vitK: 16, vitC: 12, vitE: 4, k: 2, cu: 6 },
       'frambuesas':   { vitK: 7, vitC: 30, vitE: 6, mg: 6, k: 4, fe: 4, cu: 10 },
+      'moras':        { vitK: 20, vitC: 24, vitE: 8, mg: 5, k: 5, cu: 18 },
       'granada':      { vitK: 14, vitC: 12, vitB: 6, k: 6, cu: 16 },
+      'uvas-negras':  { vitK: 15, vitC: 4, vitB: 6, k: 6, cu: 14 },
       'kiwi':         { vitE: 10, vitK: 34, vitC: 105, ca: 3, mg: 4, k: 8, cu: 14 },
+      'pera':         { vitK: 5, vitC: 5, k: 3, cu: 9 },
+      'caqui':        { vitA: 18, vitC: 9, vitE: 5, k: 5, cu: 12 },
       'higo':         { vitK: 5, vitB: 5, ca: 4, mg: 5, k: 6, cu: 8 },
       'datiles':      { vitB: 8, ca: 4, p: 6, mg: 11, k: 18, fe: 6, cu: 22 },
       'manzana-f':    { vitC: 6, k: 3 },
@@ -815,6 +844,10 @@
       'pepino':       { vitK: 14, vitC: 4, mg: 3, k: 4, cl: 3 },
       'alcachofas':   { vitK: 12, vitC: 12, vitB: 14, ca: 4, p: 11, mg: 15, k: 10, fe: 8, zn: 5, cu: 22 },
       'col-roja-manz':{ vitA: 5, vitK: 40, vitC: 45, vitB: 6, ca: 4, mg: 4, k: 7, fe: 4 },
+      'calabaza':     { vitA: 115, vitE: 8, vitC: 15, vitB: 8, mg: 6, k: 10, cu: 8 },
+      'hinojo':       { vitA: 8, vitK: 52, vitC: 14, ca: 5, mg: 5, k: 12, fe: 5, cu: 8 },
+      'judias-verdes':{ vitA: 8, vitK: 40, vitC: 12, vitB: 8, ca: 4, mg: 6, k: 6, fe: 6 },
+      'berenjena':    { vitK: 4, vitB: 6, mg: 4, k: 7, cu: 8 },
       'aguacate':     { vitE: 14, vitK: 18, vitC: 12, vitB: 18, mg: 7, k: 13, zn: 6, cu: 20 },
       'aove':         { vitE: 95, vitK: 50 },
       'aceite-coco':  { vitE: 1 },
@@ -822,14 +855,25 @@
       'pipas-gira':   { vitE: 220, vitB: 40, p: 85, mg: 80, k: 18, fe: 35, zn: 50, se: 95, cu: 180 },
       'lino':         { vitB: 45, ca: 25, p: 75, mg: 95, k: 22, fe: 38, zn: 42, se: 45, cu: 125 },
       'chia':         { ca: 63, p: 95, mg: 82, k: 11, fe: 52, zn: 45, se: 95, cu: 95 },
+      'canamo':       { vitE: 6, vitB: 35, p: 230, mg: 175, k: 34, fe: 55, zn: 90, cu: 175 },
+      'sesamo':       { vitB: 30, ca: 95, p: 90, mg: 85, k: 14, fe: 80, zn: 70, se: 60, cu: 250 },
       'nueces':       { vitB: 20, p: 42, mg: 38, k: 12, fe: 20, zn: 30, cu: 160 },
       'nuez-brasil':  { vitE: 38, vitB: 25, ca: 16, p: 90, mg: 92, k: 18, fe: 16, zn: 40, se: 1000, cu: 175 },
       'almendras':    { vitE: 170, vitB: 25, ca: 26, p: 60, mg: 68, k: 20, fe: 25, zn: 30, cu: 105 },
+      'pistachos':    { vitE: 20, vitB: 55, p: 70, mg: 30, k: 29, fe: 25, zn: 20, se: 12, cu: 145 },
+      'anacardos':    { vitK: 30, vitB: 25, p: 85, mg: 73, k: 19, fe: 42, zn: 52, se: 36, cu: 240 },
       'caldo-huesos': { na: 16, cl: 14, ca: 2, p: 3, k: 2 },
       'choco85':      { mg: 55, fe: 65, zn: 32, cu: 170, k: 18 },
       'chucrut':      { vitK: 12, vitC: 16, na: 28, cl: 25, fe: 8 },
       'kimchi':       { vitA: 6, vitK: 35, vitC: 20, na: 22, cl: 20 },
-      'miso':         { na: 24, cl: 22, zn: 4, cu: 8 }
+      'miso':         { na: 24, cl: 22, zn: 4, cu: 8 },
+      'canela':       { ca: 100, fe: 55, mg: 15, k: 12, cu: 35 },
+      'menta':        { vitA: 25, vitC: 35, ca: 24, fe: 35, mg: 20, k: 16 },
+      'albahaca':     { vitA: 30, vitK: 340, vitC: 20, ca: 18, fe: 22, mg: 16 },
+      'oregano':      { vitK: 500, ca: 160, fe: 200, mg: 68, k: 36 },
+      'romero':       { vitA: 16, vitC: 24, ca: 32, fe: 45, mg: 22 },
+      'perejil':      { vitA: 45, vitK: 1300, vitC: 145, ca: 14, fe: 42, k: 16 },
+      'cilantro':     { vitA: 38, vitK: 260, vitC: 30, k: 15 }
     };
 
     const SUP_MICROS = {
