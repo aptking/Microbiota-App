@@ -495,27 +495,53 @@
   </div>
 
   <!-- MODAL: COPIA DE SEGURIDAD (EXPORTAR / IMPORTAR) -->
-  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4 my-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">💾 Copia de seguridad</h3>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">💾 Copia de seguridad y versión</h3>
+          <p class="text-[11px] text-slate-400">Versión v4.3 · Guardado local en iPhone</p>
+        </div>
         <button onclick="closeModal('backupModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Tus datos se guardan automáticamente por fecha en tu iPhone. Puedes exportar un archivo <strong>.json</strong> a <em>Archivos / iCloud Drive</em> para tener un respaldo seguro o pasarlo a otro dispositivo.
-      </p>
       <div id="backupStats" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 space-y-1"></div>
+
+      <!-- Opción 1: Archivo .json (sin filtro accept para evitar el bloqueo de iOS) -->
       <div class="space-y-2">
-        <button onclick="exportBackup()"
-          class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-          <span>⬇️</span> Exportar copia (.json)
-        </button>
-        <label class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
-          <span>⬆️</span> Importar copia (.json)
-          <input id="importBackupInput" type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden" />
-        </label>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Opción 1 · Archivo (.json)</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackup()"
+            class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>⬇️</span> Descargar .json
+          </button>
+          <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>⬆️</span> Subir .json
+            <input id="importBackupInput" type="file" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
       </div>
-      <div class="flex justify-end pt-1">
+
+      <!-- Opción 2: Copiar y pegar texto (100% infalible en iPhone / Notas) -->
+      <div class="space-y-2 pt-2 border-t border-slate-100">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Opción 2 · Copiar / Pegar (infalible en iPhone)</p>
+        <button onclick="copyBackupText()"
+          class="w-full py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition">
+          📋 Copiar copia al portapapeles (para pegar en Notas)
+        </button>
+        <textarea id="backupTextArea" rows="3" placeholder="Pega aquí el texto de tu copia de seguridad (o el contenido de tu archivo .json) y pulsa Restaurar..."
+          class="w-full p-2.5 rounded-xl border border-slate-200 text-[11px] font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <button onclick="restoreFromBackupText()"
+          class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
+          ♻️ Restaurar desde el texto pegado
+        </button>
+      </div>
+
+      <!-- Botón de actualización sin borrar el icono -->
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button onclick="forceAppRefresh()"
+          class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+          🔄 Forzar actualización de la app
+        </button>
         <button onclick="closeModal('backupModal')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
           Cerrar
         </button>
@@ -1908,6 +1934,8 @@
         <div>🥗 <strong>Alimentos personalizados:</strong> ${state.customFoods.length}</div>
         <div>💊 <strong>Suplementos personalizados:</strong> ${state.customSupplements.length}</div>
       `;
+      const ta = document.getElementById('backupTextArea');
+      if (ta) ta.value = '';
       openModal('backupModal');
     }
 
@@ -1924,11 +1952,73 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('⬇️ Copia de seguridad descargada (.json)');
+        showToast('⬇️ Copia descargada (si iOS no la guarda, usa "Copiar al portapapeles")');
       } catch (e) {
         console.error('Error exportando copia:', e);
-        showToast('❌ No se pudo exportar la copia');
+        showToast('❌ No se pudo descargar. Usa "Copiar al portapapeles"');
       }
+    }
+
+    function copyBackupText() {
+      try {
+        syncWorkingStateIntoDays();
+        const dataStr = JSON.stringify(state);
+        const ta = document.getElementById('backupTextArea');
+        ta.value = dataStr;
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, dataStr.length);
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showToast('📋 Copia de seguridad copiada. Pégala en Apple Notas para guardarla.');
+        } else {
+          showToast('📋 Texto listo en el recuadro: selecciónalo y cópialo.');
+        }
+      } catch (e) {
+        console.error('Error copiando respaldo:', e);
+        showToast('❌ No se pudo copiar automáticamente');
+      }
+    }
+
+    function applyImportedBackupString(rawText) {
+      const cleaned = (rawText || '').trim();
+      if (!cleaned) {
+        showToast('Pega primero el texto de tu copia de seguridad');
+        return;
+      }
+      const parsed = JSON.parse(cleaned);
+      if (!parsed || typeof parsed !== 'object') throw new Error('Formato inválido');
+
+      const restoredDays = parsed.days && typeof parsed.days === 'object' ? parsed.days : {};
+      // Compatibilidad con copias antiguas sin diccionario 'days'
+      if (Object.keys(restoredDays).length === 0 && Array.isArray(parsed.log) && parsed.log.length > 0) {
+        restoredDays[parsed.currentDate || getTodayKey()] = {
+          mode: parsed.mode || 'training',
+          log: parsed.log,
+          water: parsed.water || 0,
+          twoCoffees: !!parsed.twoCoffees,
+          supplementsTaken: parsed.supplementsTaken || [],
+          flareMode: !!parsed.flareMode
+        };
+      }
+
+      state = {
+        ...state,
+        ...parsed,
+        goals: {
+          training: { ...DEFAULT_GOALS.training, ...(parsed.goals && parsed.goals.training) },
+          rest:     { ...DEFAULT_GOALS.rest,     ...(parsed.goals && parsed.goals.rest) }
+        },
+        days: restoredDays
+      };
+
+      const targetDate = state.days[getTodayKey()] ? getTodayKey() : (Object.keys(state.days).sort().pop() || getTodayKey());
+      loadDayIntoWorkingState(targetDate);
+      saveState();
+      closeModal('backupModal');
+      renderAll();
+      const countDays = Object.keys(state.days).filter(k => state.days[k]?.log?.length > 0).length;
+      showToast(`✅ Copia restaurada (${countDays} día${countDays === 1 ? '' : 's'} recuperado${countDays === 1 ? '' : 's'})`);
     }
 
     function importBackup(event) {
@@ -1937,30 +2027,31 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || typeof parsed !== 'object') throw new Error('Formato inválido');
-          state = {
-            ...state,
-            ...parsed,
-            goals: {
-              training: { ...DEFAULT_GOALS.training, ...(parsed.goals && parsed.goals.training) },
-              rest:     { ...DEFAULT_GOALS.rest,     ...(parsed.goals && parsed.goals.rest) }
-            },
-            days: parsed.days || {}
-          };
-          loadDayIntoWorkingState(state.currentDate || getTodayKey());
-          saveState();
-          closeModal('backupModal');
-          renderAll();
-          showToast('✅ Copia de seguridad restaurada');
+          applyImportedBackupString(e.target.result);
         } catch (err) {
           console.error('Error importando copia:', err);
-          showToast('❌ Archivo JSON no válido');
+          showToast('❌ El archivo no contiene una copia válida');
         } finally {
           event.target.value = '';
         }
       };
       reader.readAsText(file);
+    }
+
+    function restoreFromBackupText() {
+      try {
+        const raw = document.getElementById('backupTextArea').value;
+        applyImportedBackupString(raw);
+      } catch (err) {
+        console.error('Error restaurando texto:', err);
+        showToast('❌ Texto JSON no válido. Revisa que esté copiado completo.');
+      }
+    }
+
+    function forceAppRefresh() {
+      saveState();
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.location.replace(`${cleanUrl}?v=${Date.now()}`);
     }
 
     function openGoalsModal() {
