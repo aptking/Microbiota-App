@@ -302,7 +302,7 @@
         <div class="flex flex-col sm:flex-row gap-2">
           <div id="mealTabs" class="flex gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto no-scrollbar"></div>
           <div class="flex flex-1 gap-2">
-            <input id="searchInput" type="text" placeholder="Buscar alimento (ej: salmón, kéfir, dátiles...)"
+            <input id="searchInput" type="text" placeholder="Buscar alimento (ej: granada, psyllium, kéfir...)"
               oninput="renderCatalog()"
               class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50" />
             <button onclick="openCustomFoodModal()"
@@ -500,7 +500,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">💾 Copia de seguridad y versión</h3>
-          <p class="text-[11px] text-slate-400">Versión v4.5 · Guardado local en iPhone</p>
+          <p class="text-[11px] text-slate-400">Versión v4.7 · Guardado local en iPhone</p>
         </div>
         <button onclick="closeModal('backupModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
       </div>
@@ -605,7 +605,8 @@
     const NON_PLANT_IDS = new Set(['aove', 'aceite-coco']);
     const PLANT_EXTRA_IDS = new Set([
       'tempeh', 'tofu', 'curcuma', 'te-verde', 'choco85', 'chucrut', 'kimchi', 'miso',
-      'canela', 'menta', 'albahaca', 'oregano', 'romero', 'perejil', 'cilantro', 'manzanilla'
+      'canela', 'menta', 'albahaca', 'oregano', 'romero', 'perejil', 'cilantro', 'manzanilla',
+      'jengibre', 'psyllium'
     ]);
 
     function isPlantFood(food) {
@@ -662,299 +663,315 @@
     // 2. CATÁLOGO COMPLETO DE ALIMENTOS (valores por 100g/ml o por unidad si unit='ud')
     // =========================================================================
     const BASE_FOODS = [
-      // LÁCTEOS (formato habitual 500 ml / 500 g)
-      { id: 'kefir',       name: 'Kéfir natural',            cat: 'Lácteos', kcal: 61,  p: 3.5, c: 4.5, f: 3.3, unit: 'ml', defaultQty: 500, step: 250, quickBtns: [{label:'+250 ml (½)', qty:250}, {label:'+500 ml (1x)', qty:500}], tags: ['Probióticos', 'Gut Lining'] },
-      { id: 'skyr',        name: 'Skyr natural',             cat: 'Lácteos', kcal: 63,  p: 11,  c: 4.0, f: 0.2, unit: 'g',  defaultQty: 250, step: 250, quickBtns: [{label:'+250 g (½)', qty:250},  {label:'+500 g (1x)', qty:500}],  tags: ['Probióticos'] },
-      { id: 'yogur',       name: 'Yogur griego natural',     cat: 'Lácteos', kcal: 97,  p: 9.0, c: 3.6, f: 5.0, unit: 'g',  defaultQty: 250, step: 250, quickBtns: [{label:'+250 g (½)', qty:250},  {label:'+500 g (1x)', qty:500}],  tags: ['Probióticos'] },
-      { id: 'queso-batido',name: 'Queso fresco batido 0%',   cat: 'Lácteos', kcal: 46,  p: 8.0, c: 3.5, f: 0.1, unit: 'g',  defaultQty: 250, step: 250, quickBtns: [{label:'+250 g (½)', qty:250},  {label:'+500 g (1x)', qty:500}],  tags: ['Probióticos'] },
+      // LÁCTEOS
+      { id: 'kefir',            name: 'Kéfir natural',            cat: 'Lácteos', kcal: 61,  p: 3.5,  c: 4.5,  f: 3.3,  unit: 'ml', defaultQty: 500, step: 250, quickBtns: [{label:'+250 ml (½)', qty:250}, {label:'+500 ml (1x)', qty:500}], tags: ['Probióticos', 'Gut Lining'] },
+      { id: 'skyr',             name: 'Skyr natural',             cat: 'Lácteos', kcal: 63,  p: 11.0, c: 4.0,  f: 0.2,  unit: 'g',  defaultQty: 250, step: 250, quickBtns: [{label:'+250 g (½)', qty:250},  {label:'+500 g (1x)', qty:500}],  tags: ['Probióticos'] },
+      { id: 'yogur',            name: 'Yogur griego natural',     cat: 'Lácteos', kcal: 97,  p: 9.0,  c: 3.6,  f: 5.0,  unit: 'g',  defaultQty: 250, step: 250, quickBtns: [{label:'+250 g (½)', qty:250},  {label:'+500 g (1x)', qty:500}],  tags: ['Probióticos'] },
+      { id: 'queso-batido',     name: 'Queso fresco batido 0%',   cat: 'Lácteos', kcal: 46,  p: 8.0,  c: 3.5,  f: 0.1,  unit: 'g',  defaultQty: 250, step: 250, quickBtns: [{label:'+250 g (½)', qty:250},  {label:'+500 g (1x)', qty:500}],  tags: ['Probióticos'] },
+      { id: 'mozzarella',       name: 'Mozzarella fresca',        cat: 'Lácteos', kcal: 250, p: 18.0, c: 1.0,  f: 19.0, unit: 'g',  defaultQty: 125, step: 25,  quickBtns: [{label:'+62 g (½ bola)', qty:62}, {label:'+125 g (1 bola)', qty:125}], tags: [] },
+      { id: 'mozzarella-light', name: 'Mozzarella light',         cat: 'Lácteos', kcal: 165, p: 20.0, c: 1.5,  f: 9.0,  unit: 'g',  defaultQty: 125, step: 25,  quickBtns: [{label:'+62 g (½ bola)', qty:62}, {label:'+125 g (1 bola)', qty:125}], tags: [] },
+      { id: 'parmesano',        name: 'Queso Parmesano',          cat: 'Lácteos', kcal: 431, p: 38.0, c: 4.0,  f: 29.0, unit: 'g',  defaultQty: 20,  step: 10,  quickBtns: [{label:'+15 g', qty:15}, {label:'+30 g', qty:30}], tags: [] },
 
       // PROTEÍNAS
-      { id: 'pollo',       name: 'Pechuga de pollo',         cat: 'Proteínas', kcal: 165, p: 31,  c: 0,   f: 3.6, unit: 'g', defaultQty: 180, step: 25, tags: [] },
-      { id: 'pavo',        name: 'Pechuga de pavo',          cat: 'Proteínas', kcal: 135, p: 29,  c: 0,   f: 1.5, unit: 'g', defaultQty: 150, step: 25, tags: [] },
-      { id: 'salmon',      name: 'Salmón salvaje',           cat: 'Proteínas', kcal: 182, p: 25,  c: 0,   f: 8.1, unit: 'g', defaultQty: 150, step: 25, tags: ['Omega-3', 'Gut Lining'] },
-      { id: 'merluza',     name: 'Merluza / pescado blanco', cat: 'Proteínas', kcal: 86,  p: 18,  c: 0,   f: 1.3, unit: 'g', defaultQty: 180, step: 25, tags: ['Gut Lining'] },
-      { id: 'sardinas',    name: 'Sardinas / caballa',       cat: 'Proteínas', kcal: 208, p: 24,  c: 0,   f: 11.5,unit: 'g', defaultQty: 120, step: 25, tags: ['Omega-3'] },
-      { id: 'huevos',      name: 'Huevos enteros (~60g/ud)', cat: 'Proteínas', kcal: 143, p: 12.6,c: 0.7, f: 9.5, unit: 'g', defaultQty: 180, step: 60, quickBtns: [{label:'+2 uds (120g)', qty:120}, {label:'+4 uds (240g)', qty:240}], tags: ['Gut Lining'] },
-      { id: 'parmesano',   name: 'Queso parmesano',          cat: 'Proteínas', kcal: 431, p: 38,  c: 4.1, f: 29,  unit: 'g', defaultQty: 30,  step: 10, tags: [] },
-      { id: 'tempeh',      name: 'Tempeh (soja fermentada)', cat: 'Proteínas', kcal: 193, p: 20,  c: 7.6, f: 10.8,unit: 'g', defaultQty: 150, step: 25, tags: ['Probióticos', 'Fibra soluble'] },
-      { id: 'tofu',        name: 'Tofu firme',               cat: 'Proteínas', kcal: 144, p: 15.8,c: 2.8, f: 8.7, unit: 'g', defaultQty: 150, step: 25, tags: [] },
-      { id: 'mejillones',  name: 'Mejillones / ostras',      cat: 'Proteínas', kcal: 86,  p: 12,  c: 3.7, f: 2.2, unit: 'g', defaultQty: 120, step: 25, tags: ['Omega-3', 'Gut Lining'] },
-      { id: 'whey',        name: 'Proteína Whey Isolate',    cat: 'Proteínas', kcal: 375, p: 88,  c: 2.5, f: 1.0, unit: 'g', defaultQty: 30,  step: 10, quickBtns: [{label:'+30 g', qty:30}, {label:'+40 g', qty:40}], tags: [] },
+      { id: 'pollo',        name: 'Pechuga de pollo',          cat: 'Proteínas', kcal: 165, p: 31.0, c: 0.0,  f: 3.6,  unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+100 g', qty:100}, {label:'+150 g', qty:150}, {label:'+200 g', qty:200}], tags: [] },
+      { id: 'pavo',         name: 'Pechuga de pavo',           cat: 'Proteínas', kcal: 135, p: 29.0, c: 0.0,  f: 1.5,  unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+100 g', qty:100}, {label:'+150 g', qty:150}, {label:'+200 g', qty:200}], tags: [] },
+      { id: 'huevos',       name: 'Huevos camperos (60 g/ud)', cat: 'Proteínas', kcal: 155, p: 13.0, c: 1.1,  f: 11.0, unit: 'g',  defaultQty: 120, step: 60, quickBtns: [{label:'+2 uds (120 g)', qty:120}, {label:'+3 uds (180 g)', qty:180}, {label:'+4 uds (240 g)', qty:240}], tags: ['Gut Lining'] },
+      { id: 'salmon',       name: 'Salmón salvaje / fresco',   cat: 'Proteínas', kcal: 208, p: 20.0, c: 0.0,  f: 13.0, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+125 g', qty:125}, {label:'+150 g', qty:150}, {label:'+200 g', qty:200}], tags: ['Omega-3', 'Gut Lining'] },
+      { id: 'sardinas',     name: 'Sardinas / Caballa',        cat: 'Proteínas', kcal: 208, p: 25.0, c: 0.0,  f: 11.5, unit: 'g',  defaultQty: 120, step: 20, quickBtns: [{label:'+90 g (lata)', qty:90}, {label:'+120 g', qty:120}], tags: ['Omega-3'] },
+      { id: 'bacalao',      name: 'Bacalao / Merluza',         cat: 'Proteínas', kcal: 82,  p: 18.0, c: 0.0,  f: 0.7,  unit: 'g',  defaultQty: 180, step: 25, quickBtns: [{label:'+150 g', qty:150}, {label:'+200 g', qty:200}], tags: [] },
+      { id: 'ternera',      name: 'Ternera magra',             cat: 'Proteínas', kcal: 170, p: 26.0, c: 0.0,  f: 7.0,  unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+120 g', qty:120}, {label:'+150 g', qty:150}], tags: [] },
+      { id: 'tofu',         name: 'Tofu firme',                cat: 'Proteínas', kcal: 144, p: 15.0, c: 3.0,  f: 8.0,  unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+100 g', qty:100}, {label:'+150 g', qty:150}], tags: [] },
+      { id: 'tempeh',       name: 'Tempeh fermentado',         cat: 'Proteínas', kcal: 193, p: 19.0, c: 9.0,  f: 11.0, unit: 'g',  defaultQty: 100, step: 25, quickBtns: [{label:'+100 g', qty:100}, {label:'+150 g', qty:150}], tags: ['Probióticos', 'Fibra soluble'] },
+      { id: 'caldo-huesos', name: 'Caldo de huesos (colágeno)',cat: 'Proteínas', kcal: 35,  p: 8.0,  c: 0.5,  f: 0.5,  unit: 'ml', defaultQty: 250, step: 50, quickBtns: [{label:'+250 ml', qty:250}, {label:'+400 ml', qty:400}], tags: ['Gut Lining'] },
 
-      // CARBOHIDRATOS (100% SIN GLUTEN)
-      { id: 'arroz-enf',   name: 'Arroz basmati cocido y enfriado', cat: 'Carbohidratos', kcal: 130, p: 2.7, c: 28,  f: 0.3, unit: 'g', defaultQty: 250, step: 25, tags: ['Almidón resistente', 'Gut Lining'] },
-      { id: 'patata-enf',  name: 'Patata cocida y enfriada',        cat: 'Carbohidratos', kcal: 87,  p: 1.9, c: 20,  f: 0.1, unit: 'g', defaultQty: 250, step: 25, tags: ['Almidón resistente', 'Fibra soluble', 'Gut Lining'] },
-      { id: 'boniato-enf', name: 'Boniato cocido y enfriado',       cat: 'Carbohidratos', kcal: 90,  p: 2.0, c: 20.7,f: 0.2, unit: 'g', defaultQty: 200, step: 25, tags: ['Almidón resistente', 'Fibra soluble', 'Gut Lining'] },
-      { id: 'avena-sg',    name: 'Avena sin gluten (en seco)',      cat: 'Carbohidratos', kcal: 379, p: 13.2,c: 67.7,f: 6.5, unit: 'g', defaultQty: 60,  step: 10, tags: ['Fibra soluble', 'Gut Lining'] },
-      { id: 'quinoa',      name: 'Quinoa cocida',                   cat: 'Carbohidratos', kcal: 120, p: 4.4, c: 21.3,f: 1.9, unit: 'g', defaultQty: 180, step: 25, tags: ['Fibra soluble'] },
-      { id: 'sarraceno',   name: 'Trigo sarraceno cocido',          cat: 'Carbohidratos', kcal: 92,  p: 3.4, c: 19.9,f: 0.6, unit: 'g', defaultQty: 180, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
-      { id: 'mijo',        name: 'Mijo cocido (Hirse)',             cat: 'Carbohidratos', kcal: 119, p: 3.5, c: 23.7,f: 1.0, unit: 'g', defaultQty: 180, step: 25, tags: ['Fibra soluble', 'Gut Lining'] },
-      { id: 'lenteja-roja',name: 'Lenteja roja pelada cocida',      cat: 'Carbohidratos', kcal: 116, p: 9.0, c: 20.1,f: 0.4, unit: 'g', defaultQty: 100, step: 25, tags: ['Fibra soluble', 'Almidón resistente'] },
-      { id: 'platano-v',   name: 'Plátano ligeramente verde',       cat: 'Carbohidratos', kcal: 89,  p: 1.1, c: 22.8,f: 0.3, unit: 'g', defaultQty: 110, step: 25, tags: ['Almidón resistente', 'Fibra soluble', 'Gut Lining'] },
+      // CARBOHIDRATOS (Sin gluten / Prebióticos)
+      { id: 'arroz-enf',       name: 'Arroz basmati enfriado (cocido)', cat: 'Carbohidratos', kcal: 130, p: 2.7, c: 28.0, f: 0.3, unit: 'g', defaultQty: 200, step: 25, quickBtns: [{label:'+150 g', qty:150}, {label:'+200 g', qty:200}, {label:'+250 g', qty:250}], tags: ['Almidón resistente'] },
+      { id: 'patata-enf',      name: 'Patata cocida y enfriada',        cat: 'Carbohidratos', kcal: 87,  p: 1.9, c: 20.0, f: 0.1, unit: 'g', defaultQty: 250, step: 25, quickBtns: [{label:'+200 g', qty:200}, {label:'+250 g', qty:250}, {label:'+300 g', qty:300}], tags: ['Almidón resistente', 'Gut Lining'] },
+      { id: 'boniato',         name: 'Boniato / Batata cocida',         cat: 'Carbohidratos', kcal: 86,  p: 1.6, c: 20.0, f: 0.1, unit: 'g', defaultQty: 200, step: 25, quickBtns: [{label:'+150 g', qty:150}, {label:'+250 g', qty:250}], tags: ['Almidón resistente', 'Fibra soluble'] },
+      { id: 'avena',           name: 'Avena sin gluten (en seco)',      cat: 'Carbohidratos', kcal: 389, p: 16.9,c: 66.3, f: 6.9, unit: 'g', defaultQty: 60,  step: 10, quickBtns: [{label:'+40 g', qty:40}, {label:'+60 g', qty:60}, {label:'+80 g', qty:80}], tags: ['Fibra soluble', 'Almidón resistente', 'Gut Lining'] },
+      { id: 'quinoa',          name: 'Quinoa cocida',                   cat: 'Carbohidratos', kcal: 120, p: 4.4, c: 21.3, f: 1.9, unit: 'g', defaultQty: 180, step: 25, quickBtns: [{label:'+150 g', qty:150}, {label:'+200 g', qty:200}], tags: ['Fibra soluble'] },
+      { id: 'trigo-sarraceno', name: 'Trigo sarraceno cocido',          cat: 'Carbohidratos', kcal: 92,  p: 3.4, c: 20.0, f: 0.6, unit: 'g', defaultQty: 180, step: 25, quickBtns: [{label:'+150 g', qty:150}, {label:'+200 g', qty:200}], tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'mijo',            name: 'Mijo cocido (Hirse)',             cat: 'Carbohidratos', kcal: 119, p: 3.5, c: 23.7, f: 1.0, unit: 'g', defaultQty: 180, step: 25, quickBtns: [{label:'+150 g', qty:150}, {label:'+200 g', qty:200}], tags: ['Fibra soluble'] },
+      { id: 'lenteja-roja',    name: 'Lenteja roja cocida (sin piel)',  cat: 'Carbohidratos', kcal: 116, p: 9.0, c: 20.0, f: 0.4, unit: 'g', defaultQty: 150, step: 25, quickBtns: [{label:'+100 g', qty:100}, {label:'+150 g', qty:150}, {label:'+200 g', qty:200}], tags: ['Fibra soluble', 'Almidón resistente'] },
+      { id: 'garbanzos',       name: 'Garbanzos cocidos',               cat: 'Carbohidratos', kcal: 164, p: 8.9, c: 27.4, f: 2.6, unit: 'g', defaultQty: 150, step: 25, quickBtns: [{label:'+100 g', qty:100}, {label:'+150 g', qty:150}], tags: ['Fibra soluble', 'Almidón resistente'] },
 
       // FRUTAS Y VERDURAS
-      { id: 'arandanos',   name: 'Arándanos',                       cat: 'Frutas y Verduras', kcal: 57,  p: 0.7, c: 14.5,f: 0.3, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Fibra soluble', 'Gut Lining'] },
-      { id: 'frambuesas',  name: 'Frambuesas',                      cat: 'Frutas y Verduras', kcal: 52,  p: 1.2, c: 11.9,f: 0.7, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
-      { id: 'moras',       name: 'Moras',                           cat: 'Frutas y Verduras', kcal: 43,  p: 1.4, c: 9.6, f: 0.5, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Fibra soluble', 'Gut Lining'] },
-      { id: 'granada',     name: 'Granada (granos)',                cat: 'Frutas y Verduras', kcal: 83,  p: 1.7, c: 18.7,f: 1.2, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Gut Lining'] },
-      { id: 'uvas-negras', name: 'Uvas negras',                     cat: 'Frutas y Verduras', kcal: 69,  p: 0.7, c: 18.1,f: 0.2, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Gut Lining'] },
-      { id: 'kiwi',        name: 'Kiwi',                            cat: 'Frutas y Verduras', kcal: 61,  p: 1.1, c: 14.7,f: 0.5, unit: 'g',  defaultQty: 75,  step: 25, tags: ['Fibra soluble', 'Polifenoles'] },
-      { id: 'pera',        name: 'Pera fresca',                     cat: 'Frutas y Verduras', kcal: 57,  p: 0.4, c: 15.2,f: 0.1, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble', 'Polifenoles'] },
-      { id: 'caqui',       name: 'Caqui (Persimon)',                cat: 'Frutas y Verduras', kcal: 70,  p: 0.6, c: 18.6,f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble', 'Polifenoles'] },
-      { id: 'higo',        name: 'Higo fresco (~50g/ud)',           cat: 'Frutas y Verduras', kcal: 37,  p: 0.4, c: 9.6, f: 0.2, unit: 'ud', defaultQty: 1,   step: 1,  gramsPerUnit: 50, quickBtns: [{label:'+1 ud', qty:1}, {label:'+2 uds', qty:2}], tags: ['Fibra soluble', 'Polifenoles'] },
-      { id: 'datiles',     name: 'Dátiles sin hueso (~20g/ud)',     cat: 'Frutas y Verduras', kcal: 56,  p: 0.5, c: 15.0,f: 0.0, unit: 'ud', defaultQty: 1,   step: 1,  gramsPerUnit: 20, quickBtns: [{label:'+1 ud', qty:1}, {label:'+2 uds', qty:2}], tags: ['Polifenoles', 'Fibra soluble'] },
-      { id: 'manzana-f',   name: 'Manzana fresca (sin asar)',       cat: 'Frutas y Verduras', kcal: 52,  p: 0.3, c: 13.8,f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
-      { id: 'manzana-as',  name: 'Manzana asada (pectina)',         cat: 'Frutas y Verduras', kcal: 55,  p: 0.3, c: 14.2,f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble', 'Polifenoles'] },
-      { id: 'naranja',     name: 'Naranja',                         cat: 'Frutas y Verduras', kcal: 47,  p: 0.9, c: 11.8,f: 0.1, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
-      { id: 'papaya',      name: 'Papaya (papaína)',                cat: 'Frutas y Verduras', kcal: 43,  p: 0.5, c: 10.8,f: 0.3, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble'] },
-      { id: 'brocoli',     name: 'Brócoli al vapor',                cat: 'Frutas y Verduras', kcal: 35,  p: 2.4, c: 7.2, f: 0.4, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Polifenoles', 'Fibra soluble'] },
-      { id: 'zanahoria',   name: 'Zanahoria cocida',                cat: 'Frutas y Verduras', kcal: 35,  p: 0.8, c: 8.2, f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble'] },
-      { id: 'calabacin',   name: 'Calabacín cocido',                cat: 'Frutas y Verduras', kcal: 17,  p: 1.2, c: 3.1, f: 0.3, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble'] },
-      { id: 'espinacas',   name: 'Espinacas cocidas',               cat: 'Frutas y Verduras', kcal: 23,  p: 2.9, c: 3.6, f: 0.4, unit: 'g',  defaultQty: 100, step: 25, tags: ['Polifenoles', 'Gut Lining'] },
-      { id: 'pimiento',    name: 'Pimiento rojo/verde/amarillo',    cat: 'Frutas y Verduras', kcal: 28,  p: 1.0, c: 6.0, f: 0.3, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
-      { id: 'remolacha',   name: 'Remolacha cocida',                cat: 'Frutas y Verduras', kcal: 44,  p: 1.7, c: 10.0,f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
-      { id: 'apio',        name: 'Apio',                            cat: 'Frutas y Verduras', kcal: 16,  p: 0.7, c: 3.0, f: 0.2, unit: 'g',  defaultQty: 100, step: 25, tags: ['Gut Lining', 'Polifenoles', 'Fibra soluble'] },
-      { id: 'pepino',      name: 'Pepino',                          cat: 'Frutas y Verduras', kcal: 15,  p: 0.7, c: 3.6, f: 0.1, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble'] },
-      { id: 'alcachofas',  name: 'Alcachofas cocidas',              cat: 'Frutas y Verduras', kcal: 53,  p: 2.9, c: 12.0,f: 0.3, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble', 'Gut Lining'] },
-      { id: 'col-roja-manz',name: 'Col roja con manzana',           cat: 'Frutas y Verduras', kcal: 48,  p: 1.2, c: 9.5, f: 0.4, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble', 'Gut Lining'] },
-      { id: 'calabaza',    name: 'Calabaza cocida / asada',         cat: 'Frutas y Verduras', kcal: 40,  p: 1.0, c: 9.0, f: 0.1, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble'] },
-      { id: 'hinojo',      name: 'Hinojo (Fenchel)',                cat: 'Frutas y Verduras', kcal: 31,  p: 1.2, c: 7.3, f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Gut Lining', 'Fibra soluble', 'Polifenoles'] },
-      { id: 'judias-verdes',name: 'Judías verdes cocidas',          cat: 'Frutas y Verduras', kcal: 35,  p: 1.9, c: 7.9, f: 0.3, unit: 'g',  defaultQty: 150, step: 25, tags: ['Fibra soluble', 'Gut Lining'] },
-      { id: 'berenjena',   name: 'Berenjena cocida / asada',        cat: 'Frutas y Verduras', kcal: 35,  p: 0.8, c: 8.7, f: 0.2, unit: 'g',  defaultQty: 150, step: 25, tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'arandanos',        name: 'Arándanos azules',               cat: 'Frutas y Verduras', kcal: 57, p: 0.7, c: 14.5, f: 0.3, unit: 'g',  defaultQty: 100, step: 25, quickBtns: [{label:'+50 g', qty:50}, {label:'+100 g', qty:100}], tags: ['Polifenoles', 'Gut Lining'] },
+      { id: 'arandanos-rojos',  name: 'Arándanos rojos sin azúcar',     cat: 'Frutas y Verduras', kcal: 46, p: 0.4, c: 12.0, f: 0.1, unit: 'g',  defaultQty: 50,  step: 15, quickBtns: [{label:'+30 g', qty:30}, {label:'+60 g', qty:60}], tags: ['Polifenoles', 'Gut Lining'] },
+      { id: 'granada',          name: 'Granada (granos frescos)',       cat: 'Frutas y Verduras', kcal: 83, p: 1.7, c: 18.7, f: 1.2, unit: 'g',  defaultQty: 100, step: 25, quickBtns: [{label:'+75 g', qty:75}, {label:'+125 g (½ ud)', qty:125}], tags: ['Polifenoles', 'Gut Lining', 'Fibra soluble'] },
+      { id: 'frambuesas',       name: 'Frambuesas',                     cat: 'Frutas y Verduras', kcal: 52, p: 1.2, c: 12.0, f: 0.7, unit: 'g',  defaultQty: 100, step: 25, quickBtns: [{label:'+50 g', qty:50}, {label:'+100 g', qty:100}], tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'moras',            name: 'Moras frescas',                  cat: 'Frutas y Verduras', kcal: 43, p: 1.4, c: 9.6,  f: 0.5, unit: 'g',  defaultQty: 100, step: 25, quickBtns: [{label:'+50 g', qty:50}, {label:'+100 g', qty:100}], tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'kiwi',             name: 'Kiwi (tránsito / SII)',          cat: 'Frutas y Verduras', kcal: 61, p: 1.1, c: 14.7, f: 0.5, unit: 'g',  defaultQty: 75,  step: 25, quickBtns: [{label:'+1 ud (75 g)', qty:75}, {label:'+2 uds (150 g)', qty:150}], tags: ['Fibra soluble', 'Gut Lining'] },
+      { id: 'manzana-f',        name: 'Manzana fresca',                 cat: 'Frutas y Verduras', kcal: 52, p: 0.3, c: 13.8, f: 0.2, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+150 g (1 ud)', qty:150}], tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'manzana-a',        name: 'Manzana asada (pectina)',        cat: 'Frutas y Verduras', kcal: 55, p: 0.3, c: 14.5, f: 0.2, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+150 g (1 ud)', qty:150}], tags: ['Fibra soluble', 'Gut Lining'] },
+      { id: 'pera',             name: 'Pera madura',                    cat: 'Frutas y Verduras', kcal: 57, p: 0.4, c: 15.2, f: 0.1, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+150 g (1 ud)', qty:150}], tags: ['Fibra soluble'] },
+      { id: 'caqui',            name: 'Caqui / Persimon',               cat: 'Frutas y Verduras', kcal: 70, p: 0.6, c: 18.6, f: 0.2, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+150 g', qty:150}], tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'uvas-negras',      name: 'Uvas negras (resveratrol)',      cat: 'Frutas y Verduras', kcal: 69, p: 0.7, c: 18.1, f: 0.2, unit: 'g',  defaultQty: 100, step: 25, quickBtns: [{label:'+100 g', qty:100}], tags: ['Polifenoles'] },
+      { id: 'platano-v',        name: 'Plátano poco maduro',            cat: 'Frutas y Verduras', kcal: 89, p: 1.1, c: 22.8, f: 0.3, unit: 'g',  defaultQty: 120, step: 20, quickBtns: [{label:'+100 g', qty:100}, {label:'+120 g (1 ud)', qty:120}], tags: ['Almidón resistente', 'Fibra soluble'] },
+      { id: 'papaya',           name: 'Papaya fresca',                  cat: 'Frutas y Verduras', kcal: 43, p: 0.5, c: 10.8, f: 0.3, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+150 g', qty:150}], tags: ['Gut Lining', 'Fibra soluble'] },
+      { id: 'higo',             name: 'Higo seco / fresco (1 ud)',      cat: 'Frutas y Verduras', kcal: 48, p: 0.6, c: 12.0, f: 0.2, unit: 'ud', defaultQty: 1,   step: 1,  quickBtns: [{label:'+1 ud', qty:1}, {label:'+2 uds', qty:2}], tags: ['Fibra soluble', 'Polifenoles'] },
+      { id: 'datiles',          name: 'Dátiles Medjool (1 ud)',         cat: 'Frutas y Verduras', kcal: 66, p: 0.4, c: 18.0, f: 0.0, unit: 'ud', defaultQty: 2,   step: 1,  quickBtns: [{label:'+1 ud', qty:1}, {label:'+2 uds', qty:2}], tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'naranja',          name: 'Naranja / Mandarina',            cat: 'Frutas y Verduras', kcal: 47, p: 0.9, c: 11.8, f: 0.1, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+150 g', qty:150}], tags: ['Polifenoles'] },
+      { id: 'brocoli',          name: 'Brócoli al vapor',               cat: 'Frutas y Verduras', kcal: 34, p: 2.8, c: 6.6,  f: 0.4, unit: 'g',  defaultQty: 120, step: 25, quickBtns: [{label:'+100 g', qty:100}, {label:'+150 g', qty:150}], tags: ['Polifenoles', 'Gut Lining'] },
+      { id: 'zanahoria',        name: 'Zanahoria',                      cat: 'Frutas y Verduras', kcal: 41, p: 0.9, c: 9.6,  f: 0.2, unit: 'g',  defaultQty: 100, step: 25, quickBtns: [{label:'+75 g', qty:75}, {label:'+150 g', qty:150}], tags: ['Fibra soluble', 'Gut Lining'] },
+      { id: 'calabacin',        name: 'Calabacín',                      cat: 'Frutas y Verduras', kcal: 17, p: 1.2, c: 3.1,  f: 0.3, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+150 g', qty:150}, {label:'+200 g', qty:200}], tags: ['Gut Lining'] },
+      { id: 'pepino',           name: 'Pepino',                         cat: 'Frutas y Verduras', kcal: 15, p: 0.7, c: 3.6,  f: 0.1, unit: 'g',  defaultQty: 100, step: 25, quickBtns: [{label:'+75 g', qty:75}, {label:'+150 g', qty:150}], tags: [] },
+      { id: 'apio',             name: 'Apio fresco',                    cat: 'Frutas y Verduras', kcal: 16, p: 0.7, c: 3.0,  f: 0.2, unit: 'g',  defaultQty: 100, step: 25, quickBtns: [{label:'+75 g', qty:75}, {label:'+100 g', qty:100}], tags: ['Polifenoles'] },
+      { id: 'espinacas',        name: 'Espinacas frescas',              cat: 'Frutas y Verduras', kcal: 23, p: 2.9, c: 3.6,  f: 0.4, unit: 'g',  defaultQty: 80,  step: 20, quickBtns: [{label:'+60 g', qty:60}, {label:'+100 g', qty:100}], tags: ['Polifenoles'] },
+      { id: 'col-roja-manzana', name: 'Col roja con manzana',           cat: 'Frutas y Verduras', kcal: 54, p: 1.2, c: 11.5, f: 0.3, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+100 g', qty:100}, {label:'+150 g', qty:150}], tags: ['Polifenoles', 'Gut Lining', 'Fibra soluble'] },
+      { id: 'calabaza',         name: 'Calabaza (Butternut/Hokkaido)',  cat: 'Frutas y Verduras', kcal: 45, p: 1.0, c: 11.7, f: 0.1, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+150 g', qty:150}, {label:'+200 g', qty:200}], tags: ['Gut Lining', 'Fibra soluble'] },
+      { id: 'hinojo',           name: 'Hinojo (Fenchel)',               cat: 'Frutas y Verduras', kcal: 31, p: 1.2, c: 7.3,  f: 0.2, unit: 'g',  defaultQty: 120, step: 25, quickBtns: [{label:'+100 g', qty:100}, {label:'+150 g', qty:150}], tags: ['Gut Lining', 'Fibra soluble'] },
+      { id: 'judias-verdes',    name: 'Judías verdes',                  cat: 'Frutas y Verduras', kcal: 31, p: 1.8, c: 7.0,  f: 0.2, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+120 g', qty:120}, {label:'+150 g', qty:150}], tags: ['Fibra soluble'] },
+      { id: 'berenjena',        name: 'Berenjena (piel morada)',        cat: 'Frutas y Verduras', kcal: 25, p: 1.0, c: 5.9,  f: 0.2, unit: 'g',  defaultQty: 150, step: 25, quickBtns: [{label:'+150 g', qty:150}], tags: ['Polifenoles'] },
+      { id: 'jengibre',         name: 'Jengibre fresco (procinético)',  cat: 'Frutas y Verduras', kcal: 80, p: 1.8, c: 17.8, f: 0.8, unit: 'g',  defaultQty: 10,  step: 5,  quickBtns: [{label:'+5 g (infusión)', qty:5}, {label:'+10 g', qty:10}], tags: ['Polifenoles', 'Gut Lining'] },
 
       // GRASAS Y SEMILLAS
-      { id: 'aguacate',    name: 'Aguacate',                        cat: 'Grasas y Semillas', kcal: 160, p: 2.0, c: 8.5, f: 14.7,unit: 'g', defaultQty: 150, step: 25, tags: ['Fibra soluble', 'Gut Lining'] },
-      { id: 'aove',        name: 'Aceite de oliva virgen extra',    cat: 'Grasas y Semillas', kcal: 884, p: 0,   c: 0,   f: 100, unit: 'g', defaultQty: 10,  step: 5,  tags: ['Polifenoles', 'Gut Lining'] },
-      { id: 'aceite-coco', name: 'Aceite de coco virgen extra',     cat: 'Grasas y Semillas', kcal: 862, p: 0,   c: 0,   f: 100, unit: 'g', defaultQty: 10,  step: 5,  tags: ['Gut Lining'] },
-      { id: 'calabaza-sem',name: 'Semillas de calabaza',            cat: 'Grasas y Semillas', kcal: 559, p: 30.2,c: 10.7,f: 49.0,unit: 'g', defaultQty: 25,  step: 5,  tags: ['Gut Lining'] },
-      { id: 'pipas-gira',  name: 'Pipas de girasol',                cat: 'Grasas y Semillas', kcal: 584, p: 20.8,c: 20.0,f: 51.5,unit: 'g', defaultQty: 25,  step: 5,  tags: [] },
-      { id: 'lino',        name: 'Semillas de lino molido',         cat: 'Grasas y Semillas', kcal: 534, p: 18.3,c: 28.9,f: 42.2,unit: 'g', defaultQty: 15,  step: 5,  tags: ['Omega-3', 'Fibra soluble', 'Gut Lining'] },
-      { id: 'chia',        name: 'Semillas de chía',                cat: 'Grasas y Semillas', kcal: 486, p: 16.5,c: 42.1,f: 30.7,unit: 'g', defaultQty: 15,  step: 5,  tags: ['Omega-3', 'Fibra soluble', 'Gut Lining'] },
-      { id: 'canamo',      name: 'Semillas de cáñamo (Hanfsamen)',  cat: 'Grasas y Semillas', kcal: 553, p: 31.6,c: 8.7, f: 48.8,unit: 'g', defaultQty: 15,  step: 5,  tags: ['Omega-3', 'Gut Lining'] },
-      { id: 'sesamo',      name: 'Semillas de sésamo / Tahini',     cat: 'Grasas y Semillas', kcal: 595, p: 17.0,c: 21.2,f: 53.8,unit: 'g', defaultQty: 15,  step: 5,  tags: ['Fibra soluble', 'Polifenoles'] },
-      { id: 'nueces',      name: 'Nueces',                          cat: 'Grasas y Semillas', kcal: 654, p: 15.2,c: 13.7,f: 65.2,unit: 'g', defaultQty: 20,  step: 5,  tags: ['Omega-3', 'Polifenoles'] },
-      { id: 'nuez-brasil', name: 'Nuez de Brasil (Selenio)',        cat: 'Grasas y Semillas', kcal: 656, p: 14.3,c: 12.3,f: 66.4,unit: 'g', defaultQty: 10,  step: 5,  quickBtns: [{label:'+1 ud (5g)', qty:5}, {label:'+2 uds (10g)', qty:10}], tags: ['Gut Lining'] },
-      { id: 'almendras',   name: 'Almendras',                       cat: 'Grasas y Semillas', kcal: 579, p: 21.2,c: 21.6,f: 49.9,unit: 'g', defaultQty: 20,  step: 5,  tags: ['Fibra soluble'] },
-      { id: 'pistachos',   name: 'Pistachos naturales',             cat: 'Grasas y Semillas', kcal: 560, p: 20.2,c: 27.2,f: 45.3,unit: 'g', defaultQty: 20,  step: 5,  tags: ['Polifenoles', 'Fibra soluble'] },
-      { id: 'anacardos',   name: 'Anacardos naturales',             cat: 'Grasas y Semillas', kcal: 553, p: 18.2,c: 30.2,f: 43.9,unit: 'g', defaultQty: 20,  step: 5,  tags: ['Almidón resistente', 'Fibra soluble'] },
+      { id: 'aguacate',     name: 'Aguacate',                          cat: 'Grasas y Semillas', kcal: 160, p: 2.0,  c: 8.5,  f: 14.7, unit: 'g',  defaultQty: 75,  step: 25, quickBtns: [{label:'+75 g (½ ud)', qty:75}, {label:'+150 g (1 ud)', qty:150}], tags: ['Fibra soluble'] },
+      { id: 'aove',         name: 'Aceite de oliva virgen extra',      cat: 'Grasas y Semillas', kcal: 884, p: 0.0,  c: 0.0,  f: 100,  unit: 'ml', defaultQty: 10,  step: 5,  quickBtns: [{label:'+10 ml (1 cda)', qty:10}, {label:'+20 ml', qty:20}], tags: ['Polifenoles'] },
+      { id: 'aceite-coco',  name: 'Aceite de coco virgen',             cat: 'Grasas y Semillas', kcal: 862, p: 0.0,  c: 0.0,  f: 100,  unit: 'ml', defaultQty: 10,  step: 5,  quickBtns: [{label:'+10 ml', qty:10}], tags: [] },
+      { id: 'nuez-brasil',  name: 'Nueces de Brasil (selenio)',        cat: 'Grasas y Semillas', kcal: 659, p: 14.3, c: 11.7, f: 67.1, unit: 'g',  defaultQty: 10,  step: 5,  quickBtns: [{label:'+10 g (2 uds)', qty:10}], tags: ['Gut Lining'] },
+      { id: 'nueces',       name: 'Nueces naturales',                  cat: 'Grasas y Semillas', kcal: 654, p: 15.2, c: 13.7, f: 65.2, unit: 'g',  defaultQty: 25,  step: 5,  quickBtns: [{label:'+20 g', qty:20}, {label:'+30 g', qty:30}], tags: ['Omega-3', 'Polifenoles'] },
+      { id: 'almendras',    name: 'Almendras naturales',               cat: 'Grasas y Semillas', kcal: 579, p: 21.2, c: 21.6, f: 49.9, unit: 'g',  defaultQty: 25,  step: 5,  quickBtns: [{label:'+20 g', qty:20}, {label:'+30 g', qty:30}], tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'pistachos',    name: 'Pistachos naturales',               cat: 'Grasas y Semillas', kcal: 560, p: 20.2, c: 27.2, f: 45.3, unit: 'g',  defaultQty: 25,  step: 5,  quickBtns: [{label:'+20 g', qty:20}, {label:'+30 g', qty:30}], tags: ['Polifenoles', 'Fibra soluble'] },
+      { id: 'anacardos',    name: 'Anacardos naturales',               cat: 'Grasas y Semillas', kcal: 553, p: 18.2, c: 30.2, f: 43.9, unit: 'g',  defaultQty: 25,  step: 5,  quickBtns: [{label:'+20 g', qty:20}, {label:'+30 g', qty:30}], tags: [] },
+      { id: 'calabaza-sem', name: 'Semillas de calabaza (zinc)',       cat: 'Grasas y Semillas', kcal: 559, p: 30.2, c: 10.7, f: 49.0, unit: 'g',  defaultQty: 30,  step: 5,  quickBtns: [{label:'+20 g', qty:20}, {label:'+30 g', qty:30}, {label:'+40 g', qty:40}], tags: ['Gut Lining'] },
+      { id: 'chia',         name: 'Semillas de chía (remojadas)',      cat: 'Grasas y Semillas', kcal: 486, p: 16.5, c: 42.1, f: 30.7, unit: 'g',  defaultQty: 15,  step: 5,  quickBtns: [{label:'+10 g', qty:10}, {label:'+15 g (1 cda)', qty:15}], tags: ['Omega-3', 'Fibra soluble', 'Gut Lining'] },
+      { id: 'lino',         name: 'Semillas de lino molido',           cat: 'Grasas y Semillas', kcal: 534, p: 18.3, c: 28.9, f: 42.2, unit: 'g',  defaultQty: 15,  step: 5,  quickBtns: [{label:'+10 g', qty:10}, {label:'+15 g (1 cda)', qty:15}], tags: ['Omega-3', 'Fibra soluble', 'Gut Lining'] },
+      { id: 'canamo',       name: 'Semillas de cáñamo (Hanfsamen)',    cat: 'Grasas y Semillas', kcal: 553, p: 31.6, c: 8.7,  f: 48.8, unit: 'g',  defaultQty: 15,  step: 5,  quickBtns: [{label:'+10 g', qty:10}, {label:'+20 g', qty:20}], tags: ['Omega-3'] },
+      { id: 'sesamo',       name: 'Semillas de sésamo / Tahini',       cat: 'Grasas y Semillas', kcal: 595, p: 17.0, c: 21.2, f: 53.8, unit: 'g',  defaultQty: 15,  step: 5,  quickBtns: [{label:'+10 g', qty:10}, {label:'+15 g', qty:15}], tags: [] },
+      { id: 'psyllium',     name: 'Cáscara de Psyllium (con agua)',    cat: 'Grasas y Semillas', kcal: 190, p: 1.5,  c: 88.0, f: 0.6,  unit: 'g',  defaultQty: 5,   step: 5,  quickBtns: [{label:'+5 g (1 cdta)', qty:5}, {label:'+10 g', qty:10}], tags: ['Fibra soluble', 'Gut Lining', 'Almidón resistente'] },
 
-      // FERMENTADOS Y EXTRAS DE GUT LINING
-      { id: 'caldo-huesos',name: 'Caldo de huesos',                 cat: 'Fermentados y Extras', kcal: 18,  p: 4.0, c: 0.2, f: 0.2, unit: 'ml', defaultQty: 250, step: 50, tags: ['Gut Lining'] },
-      { id: 'colageno',    name: 'Colágeno hidrolizado',            cat: 'Fermentados y Extras', kcal: 360, p: 90,  c: 0,   f: 0,   unit: 'g',  defaultQty: 10,  step: 5,  tags: ['Gut Lining'] },
-      { id: 'gelatina',    name: 'Gelatina neutra',                 cat: 'Fermentados y Extras', kcal: 335, p: 85,  c: 0,   f: 0,   unit: 'g',  defaultQty: 10,  step: 5,  tags: ['Gut Lining'] },
-      { id: 'glutamina-p', name: 'L-Glutamina en polvo',            cat: 'Fermentados y Extras', kcal: 0,   p: 0,   c: 0,   f: 0,   unit: 'g',  defaultQty: 5,   step: 5,  tags: ['Gut Lining'] },
-      { id: 'aloe-vera',   name: 'Zumo de aloe vera (sin aloína)',  cat: 'Fermentados y Extras', kcal: 5,   p: 0,   c: 1.0, f: 0,   unit: 'ml', defaultQty: 50,  step: 25, tags: ['Gut Lining'] },
-      { id: 'curcuma',     name: 'Cúrcuma + jengibre fresco',       cat: 'Fermentados y Extras', kcal: 80,  p: 2.0, c: 16,  f: 1.0, unit: 'g',  defaultQty: 5,   step: 5,  tags: ['Gut Lining', 'Polifenoles'] },
-      { id: 'te-verde',    name: 'Té verde (Matcha / Sencha)',      cat: 'Fermentados y Extras', kcal: 2,   p: 0,   c: 0.3, f: 0,   unit: 'ml', defaultQty: 250, step: 50, tags: ['Polifenoles', 'Gut Lining'] },
-      { id: 'choco85',     name: 'Chocolate negro >85%',            cat: 'Fermentados y Extras', kcal: 598, p: 9.0, c: 22,  f: 48,  unit: 'g',  defaultQty: 15,  step: 5,  tags: ['Polifenoles'] },
-      { id: 'chucrut',     name: 'Chucrut sin pasteurizar',         cat: 'Fermentados y Extras', kcal: 19,  p: 0.9, c: 4.3, f: 0.1, unit: 'g',  defaultQty: 40,  step: 20, tags: ['Probióticos', 'Fibra soluble'] },
-      { id: 'kimchi',      name: 'Kimchi vegano',                   cat: 'Fermentados y Extras', kcal: 20,  p: 1.1, c: 3.5, f: 0.3, unit: 'g',  defaultQty: 40,  step: 20, tags: ['Probióticos', 'Polifenoles'] },
-      { id: 'miso',        name: 'Sopa de miso (sin hervir)',       cat: 'Fermentados y Extras', kcal: 35,  p: 2.5, c: 4.0, f: 1.0, unit: 'ml', defaultQty: 250, step: 50, tags: ['Probióticos', 'Gut Lining'] },
-      { id: 'canela',      name: 'Canela de Ceilán',                cat: 'Fermentados y Extras', kcal: 247, p: 4.0, c: 80.6,f: 1.2, unit: 'g',  defaultQty: 3,   step: 1,  tags: ['Polifenoles'] },
-      { id: 'menta',       name: 'Menta fresca',                    cat: 'Fermentados y Extras', kcal: 44,  p: 3.3, c: 8.4, f: 0.7, unit: 'g',  defaultQty: 5,   step: 5,  tags: ['Polifenoles', 'Gut Lining'] },
-      { id: 'albahaca',    name: 'Albahaca fresca',                 cat: 'Fermentados y Extras', kcal: 23,  p: 3.2, c: 2.7, f: 0.6, unit: 'g',  defaultQty: 5,   step: 5,  tags: ['Polifenoles'] },
-      { id: 'oregano',     name: 'Orégano',                         cat: 'Fermentados y Extras', kcal: 265, p: 9.0, c: 68.9,f: 4.3, unit: 'g',  defaultQty: 2,   step: 1,  tags: ['Polifenoles'] },
-      { id: 'romero',      name: 'Romero',                          cat: 'Fermentados y Extras', kcal: 131, p: 3.3, c: 20.7,f: 5.9, unit: 'g',  defaultQty: 2,   step: 1,  tags: ['Polifenoles'] },
-      { id: 'perejil',     name: 'Perejil fresco',                  cat: 'Fermentados y Extras', kcal: 36,  p: 3.0, c: 6.3, f: 0.8, unit: 'g',  defaultQty: 5,   step: 5,  tags: ['Polifenoles'] },
-      { id: 'cilantro',    name: 'Cilantro fresco',                 cat: 'Fermentados y Extras', kcal: 23,  p: 2.1, c: 3.7, f: 0.5, unit: 'g',  defaultQty: 5,   step: 5,  tags: ['Polifenoles'] },
-      { id: 'manzanilla',  name: 'Infusión de manzanilla / hinojo', cat: 'Fermentados y Extras', kcal: 1,   p: 0,   c: 0.2, f: 0,   unit: 'ml', defaultQty: 250, step: 50, tags: ['Polifenoles', 'Gut Lining'] }
+      // FERMENTADOS, HIERBAS Y EXTRAS
+      { id: 'chucrut',    name: 'Chucrut crudo sin pasteurizar',       cat: 'Fermentados y Extras', kcal: 19,  p: 0.9,  c: 4.3,  f: 0.1,  unit: 'g',  defaultQty: 50,  step: 25, quickBtns: [{label:'+40 g', qty:40}, {label:'+75 g', qty:75}], tags: ['Probióticos'] },
+      { id: 'kimchi',     name: 'Kimchi fermentado',                   cat: 'Fermentados y Extras', kcal: 23,  p: 1.1,  c: 4.0,  f: 0.5,  unit: 'g',  defaultQty: 50,  step: 25, quickBtns: [{label:'+50 g', qty:50}], tags: ['Probióticos'] },
+      { id: 'miso',       name: 'Pasta de Miso',                       cat: 'Fermentados y Extras', kcal: 199, p: 11.7, c: 26.5, f: 6.0,  unit: 'g',  defaultQty: 15,  step: 5,  quickBtns: [{label:'+15 g (1 cda)', qty:15}], tags: ['Probióticos'] },
+      { id: 'aloe-vera',  name: 'Zumo Aloe Vera puro (sin aloína)',    cat: 'Fermentados y Extras', kcal: 5,   p: 0.0,  c: 1.0,  f: 0.0,  unit: 'ml', defaultQty: 50,  step: 25, quickBtns: [{label:'+50 ml', qty:50}], tags: ['Gut Lining'] },
+      { id: 'te-verde',   name: 'Té verde / Matcha',                   cat: 'Fermentados y Extras', kcal: 2,   p: 0.2,  c: 0.3,  f: 0.0,  unit: 'ml', defaultQty: 250, step: 50, quickBtns: [{label:'+250 ml (1 taza)', qty:250}], tags: ['Polifenoles'] },
+      { id: 'curcuma',    name: 'Cúrcuma + pimienta negra',            cat: 'Fermentados y Extras', kcal: 312, p: 9.7,  c: 67.1, f: 3.3,  unit: 'g',  defaultQty: 5,   step: 2,  quickBtns: [{label:'+5 g (1 cdta)', qty:5}], tags: ['Polifenoles', 'Gut Lining'] },
+      { id: 'choco85',    name: 'Chocolate negro 85%',                 cat: 'Fermentados y Extras', kcal: 598, p: 8.0,  c: 22.0, f: 50.0, unit: 'g',  defaultQty: 20,  step: 10, quickBtns: [{label:'+10 g', qty:10}, {label:'+20 g', qty:20}], tags: ['Polifenoles'] },
+      { id: 'canela',     name: 'Canela de Ceilán',                    cat: 'Fermentados y Extras', kcal: 247, p: 4.0,  c: 80.6, f: 1.2,  unit: 'g',  defaultQty: 3,   step: 1,  quickBtns: [{label:'+3 g (½ cdta)', qty:3}], tags: ['Polifenoles'] },
+      { id: 'menta',      name: 'Menta fresca',                        cat: 'Fermentados y Extras', kcal: 44,  p: 3.3,  c: 8.4,  f: 0.7,  unit: 'g',  defaultQty: 5,   step: 5,  quickBtns: [{label:'+5 g', qty:5}], tags: ['Polifenoles'] },
+      { id: 'albahaca',   name: 'Albahaca fresca',                     cat: 'Fermentados y Extras', kcal: 23,  p: 3.2,  c: 2.7,  f: 0.6,  unit: 'g',  defaultQty: 5,   step: 5,  quickBtns: [{label:'+5 g', qty:5}], tags: ['Polifenoles'] },
+      { id: 'oregano',    name: 'Orégano seco / fresco',               cat: 'Fermentados y Extras', kcal: 265, p: 9.0,  c: 68.9, f: 4.3,  unit: 'g',  defaultQty: 2,   step: 1,  quickBtns: [{label:'+2 g', qty:2}], tags: ['Polifenoles'] },
+      { id: 'romero',     name: 'Romero fresco / seco',                cat: 'Fermentados y Extras', kcal: 131, p: 3.3,  c: 20.7, f: 5.9,  unit: 'g',  defaultQty: 2,   step: 1,  quickBtns: [{label:'+2 g', qty:2}], tags: ['Polifenoles'] },
+      { id: 'perejil',    name: 'Perejil fresco',                      cat: 'Fermentados y Extras', kcal: 36,  p: 3.0,  c: 6.3,  f: 0.8,  unit: 'g',  defaultQty: 5,   step: 5,  quickBtns: [{label:'+5 g', qty:5}], tags: ['Polifenoles'] },
+      { id: 'cilantro',   name: 'Cilantro fresco',                     cat: 'Fermentados y Extras', kcal: 23,  p: 2.1,  c: 3.7,  f: 0.5,  unit: 'g',  defaultQty: 5,   step: 5,  quickBtns: [{label:'+5 g', qty:5}], tags: ['Polifenoles'] },
+      { id: 'manzanilla', name: 'Infusión Manzanilla / Hinojo',        cat: 'Fermentados y Extras', kcal: 1,   p: 0.0,  c: 0.2,  f: 0.0,  unit: 'ml', defaultQty: 250, step: 50, quickBtns: [{label:'+250 ml (1 taza)', qty:250}], tags: ['Polifenoles', 'Gut Lining'] }
     ];
 
     // =========================================================================
-    // 3. DEFINICIÓN DE VITAMINAS Y MINERALES (% de requerimiento diario por 100g/ml)
+    // 3. TABLA DE MICRONUTRIENTES (% VRN por 100 g/ml o por unidad si unit='ud')
     // =========================================================================
-    const VITAMINS_META = {
-      lipo: [
-        { id: 'vitA', name: 'Vitamina A', role: 'Regenera epitelio intestinal y piel (eccema)', sources: 'Zanahoria, boniato, espinacas, huevos, salmón' },
-        { id: 'vitD', name: 'Vitamina D', role: 'Regula inmunidad cutánea y uniones estrechas', sources: 'Salmón, sardinas, huevos, suplemento D3' },
-        { id: 'vitE', name: 'Vitamina E', role: 'Antioxidante de membranas y barrera cutánea', sources: 'AOVE, aguacate, almendras, pipas, kiwi' },
-        { id: 'vitK', name: 'Vitamina K', role: 'Coagulación, salud ósea y sinergia con Vit D', sources: 'Brócoli, espinacas, kiwi, chucrut, col roja' }
-      ],
-      hidro: [
-        { id: 'vitB', name: 'Grupo B (B1–B12)', role: 'Energía muscular, sistema nervioso y mucosa', sources: 'Salmón, pollo, pavo, huevos, avena, lenteja roja' },
-        { id: 'vitC', name: 'Vitamina C', role: 'Síntesis de colágeno para gut lining y piel', sources: 'Pimiento, kiwi, papaya, col roja, brócoli, arándanos' }
-      ]
-    };
+    const VITAMIN_DEFS = [
+      { key: 'vitA', group: 'Liposolubles',   label: 'Vitamina A',  sub: 'Epitelio, mucosas y piel' },
+      { key: 'vitD', group: 'Liposolubles',   label: 'Vitamina D',  sub: 'Inmunidad y barrera intestinal' },
+      { key: 'vitE', group: 'Liposolubles',   label: 'Vitamina E',  sub: 'Antioxidante celular y piel' },
+      { key: 'vitK', group: 'Liposolubles',   label: 'Vitamina K',  sub: 'Coagulación y huesos' },
+      { key: 'vitC', group: 'Hidrosolubles',  label: 'Vitamina C',  sub: 'Colágeno, piel e inmunidad' },
+      { key: 'vitB', group: 'Hidrosolubles',  label: 'Complejo B',  sub: 'Energía y sistema nervioso' }
+    ];
 
-    const MINERALS_META = {
-      macro: [
-        { id: 'ca', name: 'Calcio',  role: 'Huesos, contracción muscular y señalización', sources: 'Kéfir, Skyr, yogur, parmesano, sardinas, brócoli' },
-        { id: 'p',  name: 'Fósforo', role: 'Energía celular (ATP) y estructura ósea',     sources: 'Pescados, aves, huevos, lácteos, semillas calabaza' },
-        { id: 'mg', name: 'Magnesio',role: 'Sueño reparador, fuerza y tránsito intestinal',sources: 'Semillas calabaza, lino, avena, espinacas, cacao' },
-        { id: 'na', name: 'Sodio',   role: 'Equilibrio hídrico y rendimiento en entreno', sources: 'Caldo de huesos, miso, chucrut, sal marina' },
-        { id: 'k',  name: 'Potasio', role: 'Función muscular, presión arterial e hidratación', sources: 'Patata, boniato, aguacate, plátano, kiwi, espinacas' },
-        { id: 'cl', name: 'Cloro',   role: 'Producción de ácido gástrico (buena digestión)', sources: 'Caldo de huesos, apio, miso, sal marina' }
-      ],
-      oligo: [
-        { id: 'fe', name: 'Hierro',  role: 'Transporte de oxígeno y vitalidad física',    sources: 'Lenteja roja, mejillones, semillas calabaza, espinacas' },
-        { id: 'zn', name: 'Zinc',    role: 'CRÍTICO para cerrar gut lining y calmar piel',sources: 'Mejillones, semillas calabaza, pavo, huevos, avena' },
-        { id: 'se', name: 'Selenio', role: 'Antioxidante tiroideo y antiinflamatorio piel',sources: 'Nuez de Brasil (2 uds = 100%), salmón, huevos' },
-        { id: 'i',  name: 'Yodo',    role: 'Función tiroidea y metabolismo basal',        sources: 'Merluza, salmón, mejillones, huevos, kéfir' },
-        { id: 'cu', name: 'Cobre',   role: 'Colágeno, elastina y equilibrio con el Zinc', sources: 'Nueces, semillas calabaza, cacao, lenteja roja' }
-      ]
-    };
+    const MINERAL_DEFS = [
+      { key: 'ca', group: 'Macrominerales', label: 'Calcio (Ca)',    sub: 'Huesos y señalización' },
+      { key: 'p',  group: 'Macrominerales', label: 'Fósforo (P)',    sub: 'Energía celular (ATP)' },
+      { key: 'mg', group: 'Macrominerales', label: 'Magnesio (Mg)',  sub: 'Sueño, nervios y tránsito' },
+      { key: 'na', group: 'Macrominerales', label: 'Sodio (Na)',     sub: 'Balance hídrico' },
+      { key: 'k',  group: 'Macrominerales', label: 'Potasio (K)',    sub: 'Músculo e hidratación' },
+      { key: 'cl', group: 'Macrominerales', label: 'Cloro (Cl)',     sub: 'Ácido gástrico y digestión' },
+      { key: 'fe', group: 'Oligoelementos', label: 'Hierro (Fe)',    sub: 'Transporte de oxígeno' },
+      { key: 'zn', group: 'Oligoelementos', label: 'Zinc (Zn)',      sub: 'Reparación gut lining y piel' },
+      { key: 'se', group: 'Oligoelementos', label: 'Selenio (Se)',   sub: 'Tiroides y antioxidante' },
+      { key: 'i',  group: 'Oligoelementos', label: 'Yodo (I)',       sub: 'Metabolismo tiroideo' },
+      { key: 'cu', group: 'Oligoelementos', label: 'Cobre (Cu)',     sub: 'Tejido conectivo e inmunidad' }
+    ];
 
-    // Contribución estimada (% de la IDR) por cada 100g/ml (o 100g equivalentes en ud)
     const FOOD_MICROS_PER_100 = {
-      'kefir':        { vitA: 4, vitD: 2, vitB: 12, ca: 13, p: 14, mg: 3, na: 3, k: 4, cl: 4, zn: 4, se: 5, i: 15 },
-      'skyr':         { vitB: 14, ca: 12, p: 18, mg: 3, na: 3, k: 4, cl: 3, zn: 5, se: 6, i: 14 },
-      'yogur':        { vitA: 5, vitB: 12, ca: 11, p: 15, mg: 3, na: 3, k: 4, cl: 3, zn: 5, se: 6, i: 14 },
-      'queso-batido': { vitB: 10, ca: 10, p: 14, mg: 2, na: 3, k: 3, zn: 4, i: 10 },
-      'pollo':        { vitB: 32, p: 30, mg: 7, na: 3, k: 7, fe: 6, zn: 10, se: 42 },
-      'pavo':         { vitB: 34, p: 28, mg: 8, na: 3, k: 7, fe: 8, zn: 18, se: 45 },
-      'salmon':       { vitA: 6, vitD: 75, vitE: 15, vitB: 45, p: 34, mg: 8, na: 3, k: 11, zn: 6, se: 65, i: 25 },
-      'merluza':      { vitD: 12, vitB: 22, p: 25, mg: 7, na: 4, k: 9, zn: 5, se: 50, i: 55 },
-      'sardinas':     { vitD: 45, vitB: 50, ca: 38, p: 55, mg: 10, na: 14, k: 10, cl: 12, fe: 18, zn: 13, se: 85, i: 25 },
-      'huevos':       { vitA: 18, vitD: 14, vitE: 7, vitB: 25, ca: 5, p: 24, mg: 3, na: 7, k: 4, cl: 7, fe: 12, zn: 12, se: 55, i: 30 },
-      'parmesano':    { vitA: 25, vitB: 18, ca: 110, p: 85, mg: 11, na: 65, k: 3, cl: 55, zn: 32, se: 40, i: 20 },
-      'tempeh':       { vitB: 18, ca: 11, p: 32, mg: 20, k: 10, fe: 18, zn: 12, cu: 50 },
-      'tofu':         { ca: 30, p: 20, mg: 12, k: 4, fe: 15, zn: 9, se: 18, cu: 25 },
-      'mejillones':   { vitA: 8, vitB: 55, vitC: 10, ca: 4, p: 25, mg: 9, na: 14, k: 8, cl: 12, fe: 35, zn: 25, se: 75, i: 65, cu: 15 },
-      'whey':         { ca: 40, p: 35, mg: 15, na: 10, k: 12 },
-      'arroz-enf':    { vitB: 8, p: 6, mg: 3, k: 2, fe: 4, zn: 4, se: 12 },
-      'patata-enf':   { vitB: 12, vitC: 14, p: 6, mg: 6, k: 12, fe: 4, zn: 3, cu: 12 },
-      'boniato-enf':  { vitA: 95, vitB: 12, vitC: 20, p: 6, mg: 7, k: 11, fe: 5, cu: 15 },
-      'avena-sg':     { vitB: 28, ca: 5, p: 55, mg: 42, k: 11, fe: 30, zn: 36, se: 48, cu: 55 },
-      'quinoa':       { vitE: 5, vitB: 12, p: 18, mg: 16, k: 5, fe: 10, zn: 11, cu: 20 },
-      'sarraceno':    { vitB: 10, p: 10, mg: 14, k: 3, fe: 6, zn: 6, cu: 16 },
-      'mijo':         { vitB: 10, p: 14, mg: 11, k: 2, fe: 5, zn: 9, cu: 18 },
-      'lenteja-roja': { vitB: 22, p: 22, mg: 10, k: 10, fe: 22, zn: 12, cu: 28 },
-      'platano-v':    { vitB: 14, vitC: 11, mg: 7, k: 10, cu: 9 },
-      'arandanos':    { vitK: 16, vitC: 12, vitE: 4, k: 2, cu: 6 },
-      'frambuesas':   { vitK: 7, vitC: 30, vitE: 6, mg: 6, k: 4, fe: 4, cu: 10 },
-      'moras':        { vitK: 20, vitC: 24, vitE: 8, mg: 5, k: 5, cu: 18 },
-      'granada':      { vitK: 14, vitC: 12, vitB: 6, k: 6, cu: 16 },
-      'uvas-negras':  { vitK: 15, vitC: 4, vitB: 6, k: 6, cu: 14 },
-      'kiwi':         { vitE: 10, vitK: 34, vitC: 105, ca: 3, mg: 4, k: 8, cu: 14 },
-      'pera':         { vitK: 5, vitC: 5, k: 3, cu: 9 },
-      'caqui':        { vitA: 18, vitC: 9, vitE: 5, k: 5, cu: 12 },
-      'higo':         { vitK: 5, vitB: 5, ca: 4, mg: 5, k: 6, cu: 8 },
-      'datiles':      { vitB: 8, ca: 4, p: 6, mg: 11, k: 18, fe: 6, cu: 22 },
-      'manzana-f':    { vitC: 6, k: 3 },
-      'manzana-as':   { vitC: 5, k: 3 },
-      'naranja':      { vitC: 65, vitB: 8, ca: 4, k: 5 },
-      'papaya':       { vitA: 12, vitC: 72, vitB: 6, mg: 5, k: 6 },
-      'brocoli':      { vitA: 8, vitK: 95, vitC: 85, vitB: 10, ca: 5, p: 8, mg: 5, k: 8, fe: 5, zn: 4 },
-      'zanahoria':    { vitA: 105, vitK: 12, vitC: 5, k: 7 },
-      'calabacin':    { vitA: 4, vitC: 18, vitB: 8, mg: 5, k: 7 },
-      'espinacas':    { vitA: 65, vitE: 14, vitK: 300, vitC: 20, vitB: 18, ca: 10, mg: 20, k: 14, fe: 20, zn: 6, cu: 14 },
-      'pimiento':     { vitA: 25, vitE: 10, vitB: 14, vitC: 140, k: 6 },
-      'remolacha':    { vitB: 16, vitC: 6, mg: 6, na: 4, k: 9, fe: 6, cu: 8 },
-      'apio':         { vitK: 25, vitC: 4, na: 4, k: 7, cl: 6 },
-      'pepino':       { vitK: 14, vitC: 4, mg: 3, k: 4, cl: 3 },
-      'alcachofas':   { vitK: 12, vitC: 12, vitB: 14, ca: 4, p: 11, mg: 15, k: 10, fe: 8, zn: 5, cu: 22 },
-      'col-roja-manz':{ vitA: 5, vitK: 40, vitC: 45, vitB: 6, ca: 4, mg: 4, k: 7, fe: 4 },
-      'calabaza':     { vitA: 115, vitE: 8, vitC: 15, vitB: 8, mg: 6, k: 10, cu: 8 },
-      'hinojo':       { vitA: 8, vitK: 52, vitC: 14, ca: 5, mg: 5, k: 12, fe: 5, cu: 8 },
-      'judias-verdes':{ vitA: 8, vitK: 40, vitC: 12, vitB: 8, ca: 4, mg: 6, k: 6, fe: 6 },
-      'berenjena':    { vitK: 4, vitB: 6, mg: 4, k: 7, cu: 8 },
-      'aguacate':     { vitE: 14, vitK: 18, vitC: 12, vitB: 18, mg: 7, k: 13, zn: 6, cu: 20 },
-      'aove':         { vitE: 95, vitK: 50 },
-      'aceite-coco':  { vitE: 1 },
-      'calabaza-sem': { vitE: 15, vitB: 20, p: 140, mg: 140, k: 22, fe: 65, zn: 78, se: 16, cu: 140 },
-      'pipas-gira':   { vitE: 220, vitB: 40, p: 85, mg: 80, k: 18, fe: 35, zn: 50, se: 95, cu: 180 },
-      'lino':         { vitB: 45, ca: 25, p: 75, mg: 95, k: 22, fe: 38, zn: 42, se: 45, cu: 125 },
-      'chia':         { ca: 63, p: 95, mg: 82, k: 11, fe: 52, zn: 45, se: 95, cu: 95 },
-      'canamo':       { vitE: 6, vitB: 35, p: 230, mg: 175, k: 34, fe: 55, zn: 90, cu: 175 },
-      'sesamo':       { vitB: 30, ca: 95, p: 90, mg: 85, k: 14, fe: 80, zn: 70, se: 60, cu: 250 },
-      'nueces':       { vitB: 20, p: 42, mg: 38, k: 12, fe: 20, zn: 30, cu: 160 },
-      'nuez-brasil':  { vitE: 38, vitB: 25, ca: 16, p: 90, mg: 92, k: 18, fe: 16, zn: 40, se: 1000, cu: 175 },
-      'almendras':    { vitE: 170, vitB: 25, ca: 26, p: 60, mg: 68, k: 20, fe: 25, zn: 30, cu: 105 },
-      'pistachos':    { vitE: 20, vitB: 55, p: 70, mg: 30, k: 29, fe: 25, zn: 20, se: 12, cu: 145 },
-      'anacardos':    { vitK: 30, vitB: 25, p: 85, mg: 73, k: 19, fe: 42, zn: 52, se: 36, cu: 240 },
-      'caldo-huesos': { na: 16, cl: 14, ca: 2, p: 3, k: 2 },
-      'choco85':      { mg: 55, fe: 65, zn: 32, cu: 170, k: 18 },
-      'chucrut':      { vitK: 12, vitC: 16, na: 28, cl: 25, fe: 8 },
-      'kimchi':       { vitA: 6, vitK: 35, vitC: 20, na: 22, cl: 20 },
-      'miso':         { na: 24, cl: 22, zn: 4, cu: 8 },
-      'canela':       { ca: 100, fe: 55, mg: 15, k: 12, cu: 35 },
-      'menta':        { vitA: 25, vitC: 35, ca: 24, fe: 35, mg: 20, k: 16 },
-      'albahaca':     { vitA: 30, vitK: 340, vitC: 20, ca: 18, fe: 22, mg: 16 },
-      'oregano':      { vitK: 500, ca: 160, fe: 200, mg: 68, k: 36 },
-      'romero':       { vitA: 16, vitC: 24, ca: 32, fe: 45, mg: 22 },
-      'perejil':      { vitA: 45, vitK: 1300, vitC: 145, ca: 14, fe: 42, k: 16 },
-      'cilantro':     { vitA: 38, vitK: 260, vitC: 30, k: 15 }
+      'kefir':            { vitA: 4, vitB: 10, ca: 12, p: 14, mg: 3, na: 3, k: 4, cl: 3, zn: 4, se: 5, i: 16 },
+      'skyr':             { vitB: 12, ca: 11, p: 16, mg: 3, na: 3, k: 4, zn: 5, se: 6, i: 15 },
+      'yogur':            { vitA: 5, vitB: 12, ca: 11, p: 15, mg: 3, na: 3, k: 4, cl: 3, zn: 5, se: 6, i: 14 },
+      'queso-batido':     { vitB: 10, ca: 10, p: 14, mg: 2, na: 3, k: 3, zn: 4, i: 10 },
+      'mozzarella':       { vitA: 18, vitB: 16, ca: 50, p: 38, mg: 5, na: 20, cl: 18, zn: 25, se: 25, i: 15 },
+      'mozzarella-light': { vitA: 8, vitB: 18, ca: 55, p: 42, mg: 5, na: 22, cl: 20, zn: 28, se: 28, i: 15 },
+      'parmesano':        { vitA: 25, vitB: 25, ca: 118, p: 95, mg: 11, na: 65, cl: 60, zn: 35, se: 40, i: 25 },
+      'pollo':            { vitB: 32, p: 30, mg: 7, na: 3, k: 7, fe: 6, zn: 10, se: 42 },
+      'pavo':             { vitB: 35, p: 28, mg: 8, na: 3, k: 7, fe: 7, zn: 16, se: 45 },
+      'huevos':           { vitA: 18, vitD: 15, vitE: 8, vitB: 28, ca: 5, p: 26, mg: 3, na: 6, k: 4, cl: 6, fe: 12, zn: 12, se: 50, i: 32, cu: 8 },
+      'salmon':           { vitA: 6, vitD: 85, vitE: 15, vitB: 45, p: 35, mg: 8, na: 3, k: 11, fe: 5, zn: 6, se: 65, i: 25 },
+      'sardinas':         { vitD: 50, vitB: 55, ca: 38, p: 65, mg: 10, na: 18, k: 10, cl: 16, fe: 20, zn: 13, se: 80, i: 25, cu: 18 },
+      'bacalao':          { vitD: 10, vitB: 25, p: 25, mg: 8, na: 4, k: 10, se: 55, i: 85 },
+      'ternera':          { vitB: 40, p: 28, mg: 6, k: 9, fe: 22, zn: 45, se: 35, cu: 10 },
+      'tofu':             { ca: 35, p: 18, mg: 15, fe: 18, zn: 10, se: 15, cu: 22 },
+      'tempeh':           { vitB: 20, ca: 11, p: 35, mg: 22, k: 10, fe: 19, zn: 12, cu: 55 },
+      'caldo-huesos':     { ca: 4, p: 6, mg: 3, na: 12, k: 5, cl: 10, zn: 4 },
+      'arroz-enf':        { vitB: 6, p: 6, mg: 3, se: 12 },
+      'patata-enf':       { vitC: 16, vitB: 12, p: 8, mg: 6, k: 12, fe: 5, cu: 10 },
+      'boniato':          { vitA: 120, vitC: 20, vitB: 10, mg: 7, k: 10, cu: 15 },
+      'avena':            { vitB: 22, ca: 5, p: 65, mg: 45, k: 11, fe: 32, zn: 38, se: 45, cu: 55 },
+      'quinoa':           { vitE: 5, vitB: 12, p: 20, mg: 16, k: 5, fe: 10, zn: 11, cu: 20 },
+      'trigo-sarraceno':  { vitB: 10, p: 10, mg: 14, k: 3, fe: 6, zn: 6, cu: 15 },
+      'mijo':             { vitB: 10, p: 14, mg: 12, fe: 5, zn: 9, cu: 16 },
+      'lenteja-roja':     { vitB: 18, p: 25, mg: 10, k: 10, fe: 24, zn: 13, se: 5, cu: 25 },
+      'garbanzos':        { vitB: 18, ca: 5, p: 22, mg: 13, k: 8, fe: 20, zn: 15, cu: 35 },
+      'arandanos':        { vitC: 12, vitK: 18, vitE: 4, k: 2, cu: 6 },
+      'arandanos-rojos':  { vitC: 16, vitE: 10, vitK: 5, k: 2, cu: 6 },
+      'granada':          { vitC: 13, vitK: 16, vitB: 8, k: 6, p: 5, cu: 16, zn: 4 },
+      'frambuesas':       { vitC: 30, vitK: 8, vitE: 6, mg: 6, k: 4, cu: 9 },
+      'moras':            { vitC: 26, vitK: 20, vitE: 8, mg: 5, k: 4, cu: 16 },
+      'kiwi':             { vitC: 105, vitK: 38, vitE: 10, k: 8, mg: 4, cu: 13 },
+      'manzana-f':        { vitC: 6, vitK: 2, k: 3 },
+      'manzana-a':        { vitC: 4, vitK: 2, k: 3 },
+      'pera':             { vitC: 5, vitK: 4, k: 3, cu: 8 },
+      'caqui':            { vitA: 10, vitC: 9, k: 4, cu: 11 },
+      'uvas-negras':      { vitC: 5, vitK: 14, k: 5, cu: 12 },
+      'platano-v':        { vitC: 10, vitB: 16, mg: 7, k: 10, cu: 8 },
+      'papaya':           { vitA: 12, vitC: 70, mg: 5, k: 5 },
+      'higo':             { ca: 4, mg: 4, k: 6, fe: 3, cu: 6 },
+      'datiles':          { vitB: 4, mg: 4, k: 5, cu: 8 },
+      'naranja':          { vitC: 62, vitB: 6, ca: 4, k: 5 },
+      'brocoli':          { vitA: 8, vitC: 100, vitK: 95, vitB: 12, ca: 5, p: 9, mg: 6, k: 9, fe: 5 },
+      'zanahoria':        { vitA: 105, vitK: 13, vitC: 7, k: 9 },
+      'calabacin':        { vitC: 20, vitB: 8, mg: 5, k: 7 },
+      'pepino':           { vitK: 16, vitC: 3, k: 4 },
+      'apio':             { vitK: 28, vitC: 4, k: 7, na: 3 },
+      'espinacas':        { vitA: 55, vitC: 32, vitK: 400, vitE: 14, vitB: 18, ca: 10, mg: 20, k: 15, fe: 19, cu: 13 },
+      'col-roja-manzana': { vitC: 55, vitK: 35, vitA: 6, k: 6, mg: 4, fe: 5 },
+      'calabaza':         { vitA: 65, vitC: 24, vitE: 8, k: 9, mg: 8, cu: 8 },
+      'hinojo':           { vitC: 15, vitK: 60, ca: 5, k: 11, fe: 5, mg: 4 },
+      'judias-verdes':    { vitC: 15, vitK: 42, vitA: 5, mg: 6, k: 6, fe: 7 },
+      'berenjena':        { vitK: 4, k: 6, mg: 4, cu: 8 },
+      'jengibre':         { vitC: 6, vitB: 8, mg: 11, k: 11, cu: 22 },
+      'aguacate':         { vitE: 14, vitK: 20, vitC: 12, vitB: 16, mg: 7, k: 13, cu: 19 },
+      'aove':             { vitE: 95, vitK: 55 },
+      'aceite-coco':      { vitE: 2 },
+      'nuez-brasil':      { vitE: 38, vitB: 25, ca: 16, p: 95, mg: 95, k: 18, fe: 18, zn: 40, se: 1800, cu: 170 },
+      'nueces':           { vitE: 5, vitB: 20, ca: 10, p: 45, mg: 40, k: 12, fe: 20, zn: 30, cu: 150 },
+      'almendras':        { vitE: 170, vitB: 22, ca: 26, p: 65, mg: 68, k: 20, fe: 26, zn: 30, cu: 100 },
+      'pistachos':        { vitE: 18, vitB: 45, ca: 10, p: 65, mg: 32, k: 28, fe: 28, zn: 22, se: 12, cu: 130 },
+      'anacardos':        { vitK: 32, vitB: 20, p: 75, mg: 74, k: 18, fe: 45, zn: 55, se: 35, cu: 210 },
+      'calabaza-sem':     { vitE: 15, vitB: 20, p: 150, mg: 145, k: 22, fe: 60, zn: 78, se: 16, cu: 130 },
+      'chia':             { ca: 63, p: 110, mg: 85, k: 11, fe: 55, zn: 45, se: 95, cu: 90 },
+      'lino':             { vitB: 45, ca: 25, p: 85, mg: 98, k: 22, fe: 40, zn: 42, se: 45, cu: 120 },
+      'canamo':           { vitE: 6, vitB: 35, p: 200, mg: 175, k: 32, fe: 55, zn: 98, cu: 160 },
+      'sesamo':           { vitB: 30, ca: 95, p: 80, mg: 88, k: 12, fe: 90, zn: 75, se: 55, cu: 200 },
+      'psyllium':         { ca: 10, fe: 12, k: 8 },
+      'chucrut':          { vitC: 18, vitK: 13, na: 28, cl: 25, fe: 10 },
+      'kimchi':           { vitC: 20, vitK: 40, vitB: 10, na: 25, cl: 22 },
+      'miso':             { vitK: 28, p: 20, mg: 12, na: 145, cl: 130, zn: 25, cu: 40 },
+      'aloe-vera':        { vitC: 4, ca: 2, mg: 2 },
+      'te-verde':         { vitC: 2, mg: 1 },
+      'curcuma':          { vitC: 10, vitB: 20, fe: 250, k: 50, mg: 45, cu: 60 },
+      'choco85':          { p: 40, mg: 60, k: 20, fe: 80, zn: 33, cu: 175 },
+      'canela':           { ca: 100, fe: 55, k: 12, mg: 15 },
+      'menta':            { vitA: 25, vitC: 35, fe: 35, ca: 20 },
+      'albahaca':         { vitK: 350, vitA: 30, ca: 18, fe: 22 },
+      'oregano':          { vitK: 500, ca: 160, fe: 250, mg: 65 },
+      'romero':           { vitC: 25, ca: 32, fe: 45, mg: 22 },
+      'perejil':          { vitK: 1200, vitC: 150, vitA: 50, fe: 42, k: 15 },
+      'cilantro':         { vitK: 280, vitA: 40, vitC: 30, k: 14 },
+      'manzanilla':       { ca: 1, mg: 1 }
     };
 
     const SUP_MICROS = {
-      'sup-vitd':     { vitD: 100 },
-      'sup-magnesio': { mg: 75 },
-      'sup-multi':    { vitA: 80, vitD: 80, vitE: 80, vitK: 60, vitB: 100, vitC: 100, zn: 65, se: 65, i: 70, cu: 60 }
+      'sup-vitd':    { vitD: 100 },
+      'sup-magnesio':{ mg: 75 },
+      'sup-multi':   { vitA: 50, vitD: 50, vitE: 60, vitK: 30, vitC: 80, vitB: 100, ca: 15, mg: 15, fe: 30, zn: 60, se: 65, i: 65, cu: 50 }
     };
 
     // =========================================================================
-    // 4. ESTADO DE LA APLICACIÓN, HISTORIAL POR FECHAS Y PERSISTENCIA
+    // 4. ESTADO DE LA APLICACIÓN Y PERSISTENCIA POR FECHA
     // =========================================================================
     let state = {
       currentDate: getTodayKey(),
-      mode: 'training', // 'training' | 'rest'
+      days: {},
+      mode: 'training',
       goals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
       activeMeal: 'desayuno',
       activeCategory: 'Todos',
-      log: [], // { uid, foodId, meal, qty }
+      log: [],
       water: 0,
       twoCoffees: false,
-      supplementsTaken: [], // array of sup IDs
-      flareMode: false,
-      days: {}, // { 'YYYY-MM-DD': { mode, log, water, twoCoffees, supplementsTaken, flareMode } }
-      plantsResetDate: null, // 'YYYY-MM-DD' opcional si el usuario reinicia la semana
+      supplementsTaken: [],
       customFoods: [],
       customSupplements: [],
-      collapsed: {
-        vitamins: true,
-        minerals: true,
-        catalog: false
-      }
+      flareMode: false,
+      weeklyPlants: {},
+      collapsed: { vitamins: true, minerals: true, catalog: false }
     };
 
-    let optimizerState = {
-      active: false,
-      variationIdx: 0,
-      addedUids: []
-    };
-
+    let lastUndoSnapshot = null;
+    let optimizerSnapshot = null;
+    let optimizerVariationIndex = 0;
     let toastTimer = null;
-    let lastUndoAction = null;
 
-    function syncWorkingStateIntoDays() {
-      const key = state.currentDate || getTodayKey();
-      if (!state.days) state.days = {};
-      state.days[key] = {
-        mode: state.mode,
-        log: state.log,
-        water: state.water,
-        twoCoffees: !!state.twoCoffees,
-        supplementsTaken: state.supplementsTaken,
-        flareMode: !!state.flareMode
+    function createEmptyDay(mode = 'training') {
+      return {
+        mode,
+        log: [],
+        water: 0,
+        twoCoffees: false,
+        supplementsTaken: [],
+        flareMode: false
       };
     }
 
-    function loadDayIntoWorkingState(dateKey) {
+    function syncCurrentDayToDaysMap() {
+      const key = state.currentDate || getTodayKey();
+      state.currentDate = key;
+      if (!state.days) state.days = {};
+      state.days[key] = {
+        mode: state.mode,
+        log: JSON.parse(JSON.stringify(state.log || [])),
+        water: Number(state.water) || 0,
+        twoCoffees: !!state.twoCoffees,
+        supplementsTaken: Array.isArray(state.supplementsTaken) ? [...state.supplementsTaken] : [],
+        flareMode: !!state.flareMode
+      };
+      // Actualizar mapa de plantas para la fecha actual
+      if (!state.weeklyPlants) state.weeklyPlants = {};
+      const plantIds = new Set();
+      (state.log || []).forEach(entry => {
+        const f = getFoodById(entry.foodId);
+        if (f && isPlantFood(f)) plantIds.add(f.id);
+      });
+      state.weeklyPlants[key] = Array.from(plantIds);
+    }
+
+    function loadDayIntoActiveState(dateKey) {
       state.currentDate = dateKey;
-      const savedDay = state.days && state.days[dateKey];
+      if (!state.days) state.days = {};
+      const savedDay = state.days[dateKey];
       if (savedDay) {
         state.mode = savedDay.mode || 'training';
-        state.log = Array.isArray(savedDay.log) ? savedDay.log : [];
-        state.water = typeof savedDay.water === 'number' ? savedDay.water : 0;
+        state.log = Array.isArray(savedDay.log) ? JSON.parse(JSON.stringify(savedDay.log)) : [];
+        state.water = Number(savedDay.water) || 0;
         state.twoCoffees = !!savedDay.twoCoffees;
-        state.supplementsTaken = Array.isArray(savedDay.supplementsTaken) ? savedDay.supplementsTaken : [];
+        state.supplementsTaken = Array.isArray(savedDay.supplementsTaken) ? [...savedDay.supplementsTaken] : [];
         state.flareMode = !!savedDay.flareMode;
       } else {
-        // Día nuevo: empieza limpio conservando el estado de Modo Brote actual
-        state.mode = 'training';
+        const empty = createEmptyDay(state.mode || 'training');
+        state.mode = empty.mode;
         state.log = [];
         state.water = 0;
         state.twoCoffees = false;
         state.supplementsTaken = [];
+        state.flareMode = false;
+      }
+    }
+
+    function saveState() {
+      try {
+        syncCurrentDayToDaysMap();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
       }
     }
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        const todayKey = getTodayKey();
-        if (saved) {
-          const parsed = JSON.parse(saved);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
           state = {
             ...state,
             ...parsed,
@@ -962,61 +979,45 @@
               training: { ...DEFAULT_GOALS.training, ...(parsed.goals && parsed.goals.training) },
               rest:     { ...DEFAULT_GOALS.rest,     ...(parsed.goals && parsed.goals.rest) }
             },
-            collapsed: { ...state.collapsed, ...(parsed.collapsed || {}) },
-            days: parsed.days || {}
+            collapsed: { vitamins: true, minerals: true, catalog: false, ...(parsed.collapsed || {}) },
+            days: parsed.days || {},
+            weeklyPlants: parsed.weeklyPlants || {},
+            customFoods: parsed.customFoods || [],
+            customSupplements: parsed.customSupplements || []
           };
-
-          // Migración si existía registro anterior sin diccionario 'days'
-          if ((!parsed.days || Object.keys(parsed.days).length === 0) && Array.isArray(parsed.log) && parsed.log.length > 0) {
-            state.days[todayKey] = {
-              mode: parsed.mode || 'training',
-              log: parsed.log,
-              water: parsed.water || 0,
-              twoCoffees: !!parsed.twoCoffees,
-              supplementsTaken: parsed.supplementsTaken || [],
-              flareMode: !!parsed.flareMode
-            };
-          }
         }
-        // Siempre arranca mostrando el día actual (hoy)
-        loadDayIntoWorkingState(todayKey);
       } catch (e) {
-        console.error('Error cargando estado:', e);
-        loadDayIntoWorkingState(getTodayKey());
+        console.warn('Error cargando estado:', e);
       }
-    }
-
-    function saveState() {
-      try {
-        syncWorkingStateIntoDays();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Error guardando estado:', e);
-      }
+      // Siempre arrancar en la fecha de hoy al abrir la app
+      const todayKey = getTodayKey();
+      loadDayIntoActiveState(todayKey);
+      saveState();
     }
 
     function getAllFoods() {
-      return [...BASE_FOODS, ...state.customFoods];
+      return [...BASE_FOODS, ...(state.customFoods || [])];
     }
 
     function getFoodById(id) {
-      return getAllFoods().find(f => f.id === id);
+      return getAllFoods().find(f => f.id === id) || null;
     }
 
     function getAllSupplements() {
-      return [...BASE_SUPPLEMENTS, ...state.customSupplements];
+      return [...BASE_SUPPLEMENTS, ...(state.customSupplements || [])];
     }
 
-    function getCurrentGoals() {
-      const g = state.goals[state.mode];
-      return {
-        ...g,
-        kcal: Math.round(g.p * 4 + g.c * 4 + g.f * 9)
-      };
+    function getActiveGoals() {
+      const base = state.goals[state.mode] || DEFAULT_GOALS.training;
+      const kcal = Math.round(base.p * 4 + base.c * 4 + base.f * 9);
+      const waterGoal = (Number(base.water) || 10) + (state.twoCoffees ? 1 : 0);
+      return { ...base, kcal, water: waterGoal };
     }
 
-    // Calcula macros de un alimento según cantidad (si unit==='ud', los macros base ya son por 1 unidad)
-    function calcFoodMacros(food, qty) {
+    // =========================================================================
+    // 5. CÁLCULOS DE MACROS, PILARES, MICROS Y 30 PLANTAS
+    // =========================================================================
+    function calcItemMacros(food, qty) {
       const factor = food.unit === 'ud' ? qty : qty / 100;
       return {
         kcal: food.kcal * factor,
@@ -1026,221 +1027,720 @@
       };
     }
 
-    function getTotals() {
+    function calcTotals() {
       let kcal = 0, p = 0, c = 0, f = 0;
-      const tags = new Set();
+      const activeTags = new Set();
 
-      state.log.forEach(item => {
-        const food = getFoodById(item.foodId);
+      (state.log || []).forEach(entry => {
+        const food = getFoodById(entry.foodId);
         if (!food) return;
-        const m = calcFoodMacros(food, item.qty);
-        kcal += m.kcal;
-        p += m.p;
-        c += m.c;
-        f += m.f;
-        (food.tags || []).forEach(t => tags.add(t));
+        const m = calcItemMacros(food, entry.qty);
+        kcal += m.kcal; p += m.p; c += m.c; f += m.f;
+        (food.tags || []).forEach(t => activeTags.add(t));
       });
 
-      // Sumar pilares de suplementos activos
-      getAllSupplements().forEach(sup => {
-        if (state.supplementsTaken.includes(sup.id)) {
-          (sup.tags || []).forEach(t => tags.add(t));
-        }
+      const allSups = getAllSupplements();
+      (state.supplementsTaken || []).forEach(supId => {
+        const sup = allSups.find(s => s.id === supId);
+        if (sup && sup.tags) sup.tags.forEach(t => activeTags.add(t));
       });
 
-      return { kcal, p, c, f, tags };
+      return { kcal, p, c, f, activeTags };
     }
 
-    function getMicroTotals() {
+    function calcMicros() {
       const totals = {};
-      state.log.forEach(item => {
-        const food = getFoodById(item.foodId);
+      [...VITAMIN_DEFS, ...MINERAL_DEFS].forEach(d => { totals[d.key] = 0; });
+
+      (state.log || []).forEach(entry => {
+        const food = getFoodById(entry.foodId);
         if (!food) return;
-        const micros = FOOD_MICROS_PER_100[food.id];
-        if (!micros) return;
-        const grams = food.unit === 'ud' ? item.qty * (food.gramsPerUnit || 50) : item.qty;
-        const factor = grams / 100;
-        Object.keys(micros).forEach(k => {
-          totals[k] = (totals[k] || 0) + micros[k] * factor;
+        const m = FOOD_MICROS_PER_100[food.id];
+        if (!m) return;
+        const factor = food.unit === 'ud' ? entry.qty : entry.qty / 100;
+        Object.keys(m).forEach(k => {
+          if (totals[k] !== undefined) totals[k] += m[k] * factor;
         });
       });
 
-      state.supplementsTaken.forEach(supId => {
+      (state.supplementsTaken || []).forEach(supId => {
         const sm = SUP_MICROS[supId];
         if (!sm) return;
         Object.keys(sm).forEach(k => {
-          totals[k] = (totals[k] || 0) + sm[k];
+          if (totals[k] !== undefined) totals[k] += sm[k];
         });
       });
 
       return totals;
     }
 
-    // Calcula plantas distintas consumidas en los últimos 7 días respecto a la fecha actual
-    function getWeeklyUniquePlants() {
-      syncWorkingStateIntoDays();
-      const refDate = parseDateKey(state.currentDate || getTodayKey());
-      const uniqueMap = new Map();
-
+    function getLast7DaysPlantIds() {
+      const baseDate = parseDateKey(state.currentDate || getTodayKey());
+      const unique = new Set();
       for (let i = 0; i < 7; i++) {
-        const d = new Date(refDate);
-        d.setDate(refDate.getDate() - i);
+        const d = new Date(baseDate);
+        d.setDate(d.getDate() - i);
         const key = formatDateKey(d);
-        if (state.plantsResetDate && key < state.plantsResetDate) continue;
-        const dayData = state.days[key];
-        if (!dayData || !Array.isArray(dayData.log)) continue;
-
-        dayData.log.forEach(item => {
-          const food = getFoodById(item.foodId);
-          if (isPlantFood(food)) {
-            uniqueMap.set(food.id, food.name);
-          }
-        });
+        const list = (state.weeklyPlants && state.weeklyPlants[key]) || [];
+        list.forEach(id => unique.add(id));
       }
-
-      return Array.from(uniqueMap.entries()).map(([id, name]) => ({ id, name }));
+      return Array.from(unique);
     }
 
     // =========================================================================
-    // 5. RENDERIZADO DE LA INTERFAZ
+    // 6. NAVEGACIÓN DE FECHAS Y ACCIONES PRINCIPALES
+    // =========================================================================
+    function changeDate(delta) {
+      syncCurrentDayToDaysMap();
+      const d = parseDateKey(state.currentDate);
+      d.setDate(d.getDate() + delta);
+      loadDayIntoActiveState(formatDateKey(d));
+      hideOptimizerBanner();
+      saveState();
+      renderAll();
+    }
+
+    function goToDate(dateKey) {
+      if (!dateKey) return;
+      syncCurrentDayToDaysMap();
+      loadDayIntoActiveState(dateKey);
+      hideOptimizerBanner();
+      saveState();
+      renderAll();
+    }
+
+    function goToToday() {
+      goToDate(getTodayKey());
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      saveState();
+      renderAll();
+      showToast(newMode === 'training' ? '🏋️ Modo Entreno activado' : '🛌 Modo Descanso activado');
+    }
+
+    function toggleTwoCoffees() {
+      state.twoCoffees = !state.twoCoffees;
+      saveState();
+      renderWater();
+      showToast(state.twoCoffees ? '☕ Objetivo de agua +1 vaso por 2 cafés' : '☕ Vaso extra por cafés desactivado');
+    }
+
+    function changeWater(delta) {
+      const goals = getActiveGoals();
+      state.water = Math.max(0, Math.min(goals.water + 8, (state.water || 0) + delta));
+      saveState();
+      renderWater();
+    }
+
+    function setWater(val) {
+      state.water = state.water === val ? val - 1 : val;
+      if (state.water < 0) state.water = 0;
+      saveState();
+      renderWater();
+    }
+
+    function toggleFlareMode() {
+      state.flareMode = !state.flareMode;
+      saveState();
+      renderAll();
+      showToast(state.flareMode
+        ? '🔥 Modo Brote Activo: señalizando alimentos altos en histamina'
+        : '✅ Modo Brote desactivado');
+    }
+
+    function toggleSupplement(supId) {
+      const idx = state.supplementsTaken.indexOf(supId);
+      if (idx >= 0) state.supplementsTaken.splice(idx, 1);
+      else state.supplementsTaken.push(supId);
+      saveState();
+      renderAll();
+    }
+
+    function addFoodToLog(foodId, qtyOverride) {
+      const food = getFoodById(foodId);
+      if (!food) return;
+      const inputEl = document.getElementById(`qty-input-${foodId}`);
+      const qty = qtyOverride !== undefined
+        ? Number(qtyOverride)
+        : (inputEl ? Math.max(1, Number(inputEl.value) || food.defaultQty) : food.defaultQty);
+
+      const uid = `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      state.log.push({ uid, foodId, meal: state.activeMeal, qty });
+      saveState();
+      renderAll();
+      showToast(`➕ ${food.name} (${qty} ${food.unit}) añadido a ${getMealLabel(state.activeMeal)}`);
+    }
+
+    function updateLogQty(uid, newQty) {
+      const item = state.log.find(i => i.uid === uid);
+      if (!item) return;
+      const val = Math.max(1, Number(newQty) || 1);
+      item.qty = val;
+      saveState();
+      renderAll();
+    }
+
+    function stepLogQty(uid, delta) {
+      const item = state.log.find(i => i.uid === uid);
+      if (!item) return;
+      const food = getFoodById(item.foodId);
+      const step = food ? food.step : 10;
+      const next = item.qty + delta * step;
+      if (next <= 0) {
+        removeLogItem(uid);
+      } else {
+        item.qty = next;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function removeLogItem(uid) {
+      const idx = state.log.findIndex(i => i.uid === uid);
+      if (idx < 0) return;
+      lastUndoSnapshot = JSON.parse(JSON.stringify(state.log));
+      const removed = state.log.splice(idx, 1)[0];
+      const food = getFoodById(removed.foodId);
+      saveState();
+      renderAll();
+      showToast(`🗑️ Eliminado: ${food ? food.name : 'alimento'}`, () => {
+        if (lastUndoSnapshot) {
+          state.log = lastUndoSnapshot;
+          lastUndoSnapshot = null;
+          saveState();
+          renderAll();
+          showToast('↩️ Alimento restaurado');
+        }
+      });
+    }
+
+    function getMealLabel(mealId) {
+      const m = MEALS.find(x => x.id === mealId);
+      return m ? m.label : mealId;
+    }
+
+    function toggleSection(sectionKey) {
+      state.collapsed[sectionKey] = !state.collapsed[sectionKey];
+      saveState();
+      renderCollapsedStates();
+    }
+
+    function resetWeeklyPlants() {
+      state.weeklyPlants = {};
+      syncCurrentDayToDaysMap();
+      saveState();
+      renderWeeklyPlants();
+      showToast('🌱 Historial semanal de plantas reiniciado');
+    }
+
+    // =========================================================================
+    // 7. PLANES RÁPIDOS Y OPTIMIZADOR INTELIGENTE DEL DÍA
+    // =========================================================================
+    function loadHabitualBreakfast() {
+      const items = state.flareMode
+        ? [
+            { foodId: 'kefir', qty: 250, meal: 'desayuno' },
+            { foodId: 'arandanos', qty: 100, meal: 'desayuno' },
+            { foodId: 'kiwi', qty: 75, meal: 'desayuno' },
+            { foodId: 'nuez-brasil', qty: 10, meal: 'desayuno' },
+            { foodId: 'calabaza-sem', qty: 30, meal: 'desayuno' },
+            { foodId: 'huevos', qty: 180, meal: 'desayuno' }
+          ]
+        : [
+            { foodId: 'kefir', qty: 250, meal: 'desayuno' },
+            { foodId: 'arandanos', qty: 100, meal: 'desayuno' },
+            { foodId: 'aguacate', qty: 75, meal: 'desayuno' },
+            { foodId: 'nuez-brasil', qty: 10, meal: 'desayuno' },
+            { foodId: 'calabaza-sem', qty: 30, meal: 'desayuno' },
+            { foodId: 'huevos', qty: 180, meal: 'desayuno' }
+          ];
+
+      items.forEach(it => {
+        state.log.push({
+          uid: `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          ...it
+        });
+      });
+      saveState();
+      renderAll();
+      showToast(state.flareMode
+        ? '🥑 Desayuno habitual adaptado (sin aguacate por Modo Brote)'
+        : '🥑 Desayuno habitual cargado');
+    }
+
+    function loadAntiNeurodermitisPlan() {
+      optimizerSnapshot = JSON.parse(JSON.stringify(state.log));
+      const isTrain = state.mode === 'training';
+      const plan = [
+        // Desayuno (bajo en histamina, probiótico + polifenoles + selenio/zinc)
+        { foodId: 'kefir', qty: 250, meal: 'desayuno' },
+        { foodId: 'avena', qty: isTrain ? 60 : 40, meal: 'desayuno' },
+        { foodId: 'granada', qty: 100, meal: 'desayuno' },
+        { foodId: 'lino', qty: 15, meal: 'desayuno' },
+        { foodId: 'nuez-brasil', qty: 10, meal: 'desayuno' },
+        // Comida (Omega-3 + almidón resistente + gut lining)
+        { foodId: 'salmon', qty: 150, meal: 'comida' },
+        { foodId: 'arroz-enf', qty: isTrain ? 225 : 175, meal: 'comida' },
+        { foodId: 'brocoli', qty: 120, meal: 'comida' },
+        { foodId: 'aove', qty: 10, meal: 'comida' },
+        // Merienda
+        { foodId: 'skyr', qty: 250, meal: 'merienda' },
+        { foodId: 'arandanos', qty: 100, meal: 'merienda' },
+        { foodId: 'calabaza-sem', qty: 25, meal: 'merienda' },
+        // Cena (suave SII + colágeno + tránsito)
+        { foodId: 'caldo-huesos', qty: 250, meal: 'cena' },
+        { foodId: 'pavo', qty: 160, meal: 'cena' },
+        { foodId: 'patata-enf', qty: isTrain ? 250 : 200, meal: 'cena' },
+        { foodId: 'calabacin', qty: 150, meal: 'cena' },
+        { foodId: 'kiwi', qty: 150, meal: 'cena' }
+      ];
+      state.log = plan.map(it => ({
+        uid: `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        ...it
+      }));
+      saveState();
+      renderAll();
+      showToast('🛡️ Plan Anti-Neurodermitis (6/6 pilares, baja histamina) cargado');
+    }
+
+    const OPTIMIZER_VARIATIONS = [
+      {
+        title: 'Combinación Omega-3 & Akkermansia',
+        protein: 'salmon', carb: 'arroz-enf', fat: 'nueces',
+        polyphenol: 'granada', probiotic: 'kefir', gut: 'caldo-huesos', fiber: 'psyllium'
+      },
+      {
+        title: 'Combinación Ligera SII & Butirato',
+        protein: 'pavo', carb: 'patata-enf', fat: 'aove',
+        polyphenol: 'arandanos', probiotic: 'skyr', gut: 'calabaza', fiber: 'kiwi'
+      },
+      {
+        title: 'Combinación Vegetal & Polifenoles',
+        protein: 'pollo', carb: 'quinoa', fat: 'canamo',
+        polyphenol: 'col-roja-manzana', probiotic: 'yogur', gut: 'manzana-a', fiber: 'lino'
+      }
+    ];
+
+    function runDayOptimizer() {
+      optimizerSnapshot = JSON.parse(JSON.stringify(state.log));
+      optimizerVariationIndex = 0;
+      applyOptimizerVariation();
+    }
+
+    function nextOptimizerVariation() {
+      if (!optimizerSnapshot) optimizerSnapshot = JSON.parse(JSON.stringify(state.log));
+      state.log = JSON.parse(JSON.stringify(optimizerSnapshot));
+      optimizerVariationIndex = (optimizerVariationIndex + 1) % OPTIMIZER_VARIATIONS.length;
+      applyOptimizerVariation();
+    }
+
+    function applyOptimizerVariation() {
+      const v = OPTIMIZER_VARIATIONS[optimizerVariationIndex];
+      const goals = getActiveGoals();
+      const addedNames = [];
+
+      function pushItem(foodId, qty, meal) {
+        const f = getFoodById(foodId);
+        if (!f) return;
+        if (state.flareMode && HISTAMINE_FOOD_IDS.has(foodId)) return;
+        state.log.push({
+          uid: `opt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          foodId, qty, meal
+        });
+        addedNames.push(`${f.name} (${qty}${f.unit})`);
+      }
+
+      // 1. Cubrir pilares faltantes
+      let totals = calcTotals();
+      if (!totals.activeTags.has('Probióticos')) pushItem(v.probiotic, 250, 'merienda');
+      if (!totals.activeTags.has('Polifenoles')) pushItem(v.polyphenol, 100, 'merienda');
+      if (!totals.activeTags.has('Fibra soluble')) pushItem(v.fiber, v.fiber === 'psyllium' ? 5 : (v.fiber === 'lino' ? 15 : 75), 'merienda');
+      if (!totals.activeTags.has('Gut Lining')) pushItem(v.gut, v.gut === 'caldo-huesos' ? 250 : 150, 'cena');
+
+      // 2. Ajustar macros restantes
+      totals = calcTotals();
+      const remP = goals.p - totals.p;
+      const remC = goals.c - totals.c;
+      const remF = goals.f - totals.f;
+
+      if (remP > 18) {
+        const pf = getFoodById(v.protein);
+        const qty = Math.min(250, Math.max(80, Math.round((remP / pf.p) * 100 / 25) * 25));
+        pushItem(v.protein, qty, 'comida');
+      }
+      if (remC > 25) {
+        const cf = getFoodById(v.carb);
+        const qty = Math.min(300, Math.max(100, Math.round((remC / cf.c) * 100 / 25) * 25));
+        pushItem(v.carb, qty, 'comida');
+      }
+      if (remF > 12) {
+        const ff = getFoodById(v.fat);
+        const qty = Math.min(30, Math.max(10, Math.round((remF / ff.f) * 100 / 5) * 5));
+        pushItem(v.fat, qty, 'cena');
+      }
+
+      saveState();
+      renderAll();
+
+      const banner = document.getElementById('optimizerBanner');
+      document.getElementById('optimizerBannerTitle').textContent = `✨ ${v.title}`;
+      document.getElementById('optimizerBannerDesc').textContent = addedNames.length
+        ? `Añadido: ${addedNames.join(' · ')}`
+        : '¡Tus macros y pilares ya están prácticamente cubiertos hoy!';
+      banner.classList.remove('hidden');
+    }
+
+    function undoOptimizer() {
+      if (optimizerSnapshot) {
+        state.log = JSON.parse(JSON.stringify(optimizerSnapshot));
+        optimizerSnapshot = null;
+        saveState();
+        renderAll();
+      }
+      hideOptimizerBanner();
+      showToast('↩️ Optimización deshecha');
+    }
+
+    function hideOptimizerBanner() {
+      document.getElementById('optimizerBanner').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. MODALES: OBJETIVOS, ALIMENTO PROPIO, SUPLEMENTO, REINICIO Y BACKUP
+    // =========================================================================
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openGoalsModal() {
+      const g = state.goals[state.mode];
+      document.getElementById('goalsModalModeLabel').textContent = state.mode === 'training' ? 'Entreno 🏋️' : 'Descanso 🛌';
+      document.getElementById('goalProtein').value = g.p;
+      document.getElementById('goalCarbs').value = g.c;
+      document.getElementById('goalFat').value = g.f;
+      document.getElementById('goalWater').value = g.water;
+      openModal('goalsModal');
+    }
+
+    function saveGoals() {
+      state.goals[state.mode] = {
+        p: Math.max(50, Number(document.getElementById('goalProtein').value) || 130),
+        c: Math.max(50, Number(document.getElementById('goalCarbs').value) || 200),
+        f: Math.max(30, Number(document.getElementById('goalFat').value) || 70),
+        water: Math.max(4, Number(document.getElementById('goalWater').value) || 10)
+      };
+      saveState();
+      closeModal('goalsModal');
+      renderAll();
+      showToast('✅ Objetivos actualizados');
+    }
+
+    function restoreDefaultGoals() {
+      state.goals[state.mode] = { ...DEFAULT_GOALS[state.mode] };
+      openGoalsModal();
+      showToast('↩️ Valores recomendados restaurados');
+    }
+
+    function openCustomFoodModal() {
+      document.getElementById('cfName').value = '';
+      openModal('customFoodModal');
+    }
+
+    function saveCustomFood() {
+      const name = document.getElementById('cfName').value.trim();
+      if (!name) { showToast('⚠️ Escribe un nombre para el alimento'); return; }
+      const newFood = {
+        id: `custom-${Date.now()}`,
+        name,
+        cat: document.getElementById('cfCategory').value,
+        kcal: Number(document.getElementById('cfKcal').value) || 0,
+        p: Number(document.getElementById('cfP').value) || 0,
+        c: Number(document.getElementById('cfC').value) || 0,
+        f: Number(document.getElementById('cfF').value) || 0,
+        unit: 'g',
+        defaultQty: Math.max(1, Number(document.getElementById('cfDefaultQty').value) || 100),
+        step: 25,
+        quickBtns: [{ label: '+100 g', qty: 100 }],
+        tags: []
+      };
+      state.customFoods.push(newFood);
+      saveState();
+      closeModal('customFoodModal');
+      renderCatalog();
+      showToast(`✅ ${name} añadido al catálogo`);
+    }
+
+    function openCustomSupModal() {
+      document.getElementById('csName').value = '';
+      document.getElementById('csDose').value = '';
+      openModal('customSupModal');
+    }
+
+    function saveCustomSup() {
+      const name = document.getElementById('csName').value.trim();
+      if (!name) { showToast('⚠️ Escribe un nombre'); return; }
+      const tag = document.getElementById('csTag').value;
+      state.customSupplements.push({
+        id: `csup-${Date.now()}`,
+        name,
+        dose: document.getElementById('csDose').value.trim() || '1 dosis',
+        icon: '💊',
+        tags: tag ? [tag] : [],
+        note: 'Suplemento propio'
+      });
+      saveState();
+      closeModal('customSupModal');
+      renderSupplements();
+      showToast(`💊 ${name} añadido`);
+    }
+
+    function openResetModal() { openModal('resetModal'); }
+
+    function confirmResetDay() {
+      state.log = [];
+      state.water = 0;
+      state.twoCoffees = false;
+      state.supplementsTaken = [];
+      saveState();
+      closeModal('resetModal');
+      hideOptimizerBanner();
+      renderAll();
+      showToast('🗑️ Día actual reiniciado');
+    }
+
+    // --- BACKUP & RESTORE (compatible con v4 con bloque "data" y directo) ---
+    function openBackupModal() {
+      syncCurrentDayToDaysMap();
+      const daysWithData = Object.keys(state.days || {}).filter(k => {
+        const d = state.days[k];
+        return d && ((d.log && d.log.length > 0) || d.water > 0 || (d.supplementsTaken && d.supplementsTaken.length > 0));
+      }).length;
+      document.getElementById('backupStats').innerHTML = `
+        <p><strong>📅 Días con registros:</strong> ${daysWithData}</p>
+        <p><strong>🥗 Alimentos propios:</strong> ${(state.customFoods || []).length}</p>
+        <p><strong>💊 Suplementos propios:</strong> ${(state.customSupplements || []).length}</p>
+      `;
+      document.getElementById('backupTextArea').value = '';
+      openModal('backupModal');
+    }
+
+    function buildBackupPayload() {
+      syncCurrentDayToDaysMap();
+      return JSON.stringify({
+        app: 'Microbiota & Macros',
+        exportedAt: new Date().toISOString(),
+        version: 4,
+        data: state
+      }, null, 2);
+    }
+
+    function exportBackup() {
+      const json = buildBackupPayload();
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `microbiota-backup-${getTodayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('⬇️ Copia .json descargada');
+    }
+
+    function copyBackupText() {
+      const json = buildBackupPayload();
+      const ta = document.getElementById('backupTextArea');
+      ta.value = json;
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, json.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json).then(() => showToast('📋 Copia guardada en el portapapeles')).catch(() => showToast('📋 Texto listo en el recuadro para copiar'));
+      } else {
+        showToast(ok ? '📋 Copia guardada en el portapapeles' : '📋 Texto listo en el recuadro para copiar');
+      }
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        applyImportedBackupString(e.target.result);
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreFromBackupText() {
+      const text = document.getElementById('backupTextArea').value.trim();
+      if (!text) { showToast('⚠️ Pega primero el texto de tu copia'); return; }
+      applyImportedBackupString(text);
+    }
+
+    function applyImportedBackupString(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        const imported = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+        if (!imported || (!imported.days && !imported.log)) {
+          showToast('❌ El texto no parece una copia válida');
+          return;
+        }
+        state = {
+          ...state,
+          ...imported,
+          goals: {
+            training: { ...DEFAULT_GOALS.training, ...(imported.goals && imported.goals.training) },
+            rest:     { ...DEFAULT_GOALS.rest,     ...(imported.goals && imported.goals.rest) }
+          },
+          collapsed: { vitamins: true, minerals: true, catalog: false, ...(imported.collapsed || {}) },
+          days: imported.days || {},
+          weeklyPlants: imported.weeklyPlants || {},
+          customFoods: imported.customFoods || [],
+          customSupplements: imported.customSupplements || []
+        };
+        const targetDate = imported.currentDate && state.days[imported.currentDate] ? imported.currentDate : getTodayKey();
+        loadDayIntoActiveState(targetDate);
+        saveState();
+        closeModal('backupModal');
+        renderAll();
+        const countDays = Object.keys(state.days).filter(k => state.days[k] && state.days[k].log && state.days[k].log.length > 0).length;
+        showToast(`✅ Copia restaurada (${countDays} días recuperados)`);
+      } catch (err) {
+        console.error(err);
+        showToast('❌ Error leyendo la copia (JSON incompleto)');
+      }
+    }
+
+    function forceAppRefresh() {
+      saveState();
+      const base = window.location.href.split('?')[0];
+      window.location.replace(`${base}?v=${Date.now()}`);
+    }
+
+    // =========================================================================
+    // 9. RENDERIZADO DE LA INTERFAZ
     // =========================================================================
     function renderAll() {
-      renderModeButtons();
-      renderDateNav();
+      renderHeaderControls();
       renderMacroCards();
       renderPillars();
       renderWeeklyPlants();
       renderFlareMode();
       renderWater();
       renderSupplements();
-      renderMicronutrients();
-      renderMealTabs();
-      renderCategoryTabs();
+      renderMicros();
       renderCatalog();
       renderDailyLog();
-      applyCollapsedStates();
+      renderCollapsedStates();
     }
 
-    function renderModeButtons() {
-      const el = document.getElementById('modeButtons');
-      el.innerHTML = `
+    function renderHeaderControls() {
+      const modeDiv = document.getElementById('modeButtons');
+      modeDiv.innerHTML = `
         <button onclick="setMode('training')"
-          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.mode === 'training' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.mode === 'training' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
           🏋️ Entreno
         </button>
         <button onclick="setMode('rest')"
-          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.mode === 'rest' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
-          🧘 Descanso
+          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.mode === 'rest' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+          🛌 Descanso
         </button>
       `;
-    }
 
-    function renderDateNav() {
       const todayKey = getTodayKey();
-      const curKey = state.currentDate || todayKey;
-      const isToday = curKey === todayKey;
+      document.getElementById('dateNavLabel').textContent = `📅 ${formatFriendlyDate(state.currentDate)}`;
+      document.getElementById('datePickerInput').value = state.currentDate;
+      const goTodayBtn = document.getElementById('goToTodayBtn');
+      if (state.currentDate !== todayKey) goTodayBtn.classList.remove('hidden');
+      else goTodayBtn.classList.add('hidden');
 
-      document.getElementById('dateNavLabel').textContent = `📅 ${formatFriendlyDate(curKey)}`;
-      document.getElementById('datePickerInput').value = curKey;
-
-      const todayBtn = document.getElementById('goToTodayBtn');
-      if (todayBtn) todayBtn.classList.toggle('hidden', isToday);
-
-      const titleEl = document.getElementById('dailyLogTitle');
-      if (titleEl) {
-        titleEl.textContent = isToday ? '📋 Lo que llevo hoy' : `📋 Registro del ${formatFriendlyDate(curKey)}`;
-      }
+      document.getElementById('dailyLogTitle').textContent = state.currentDate === todayKey
+        ? '📋 Lo que llevo hoy'
+        : `📋 Registro · ${formatFriendlyDate(state.currentDate)}`;
     }
 
     function renderMacroCards() {
-      const goals = getCurrentGoals();
-      const totals = getTotals();
-      const items = [
-        { label: 'Calorías', val: totals.kcal, goal: goals.kcal, unit: 'kcal', bar: 'bg-slate-800',  text: 'text-slate-900' },
-        { label: 'Proteína', val: totals.p,    goal: goals.p,    unit: 'g',    bar: 'bg-emerald-500',text: 'text-emerald-700' },
-        { label: 'Carbos',   val: totals.c,    goal: goals.c,    unit: 'g',    bar: 'bg-amber-500',  text: 'text-amber-700' },
-        { label: 'Grasas',   val: totals.f,    goal: goals.f,    unit: 'g',    bar: 'bg-sky-500',    text: 'text-sky-700' }
+      const totals = calcTotals();
+      const goals = getActiveGoals();
+      const cards = [
+        { label: 'Calorías', val: Math.round(totals.kcal), goal: goals.kcal, unit: 'kcal', color: 'bg-slate-800', text: 'text-slate-900' },
+        { label: 'Proteína', val: Math.round(totals.p),    goal: goals.p,    unit: 'g',    color: 'bg-emerald-500', text: 'text-emerald-700' },
+        { label: 'Carbos',   val: Math.round(totals.c),    goal: goals.c,    unit: 'g',    color: 'bg-amber-500', text: 'text-amber-700' },
+        { label: 'Grasas',   val: Math.round(totals.f),    goal: goals.f,    unit: 'g',    color: 'bg-sky-500', text: 'text-sky-700' }
       ];
 
-      document.getElementById('macroCards').innerHTML = items.map(m => {
-        const diff = Math.round(m.goal - m.val);
-        const pct = Math.min(100, Math.round((m.val / Math.max(1, m.goal)) * 100));
-        const over = diff < 0;
-        const statusText = over ? `+${Math.abs(diff)} ${m.unit} extra` : `Faltan ${diff} ${m.unit}`;
-        const statusColor = over ? 'text-rose-600 font-bold' : 'text-slate-500 font-medium';
+      document.getElementById('macroCards').innerHTML = cards.map(c => {
+        const pct = Math.min(100, Math.round((c.val / Math.max(1, c.goal)) * 100));
+        const rem = c.goal - c.val;
+        const remTxt = rem >= 0 ? `Faltan ${rem} ${c.unit}` : `+${Math.abs(rem)} ${c.unit} extra`;
         return `
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
             <div class="flex items-baseline justify-between gap-1">
-              <span class="text-[11px] font-semibold text-slate-600">${m.label}</span>
-              <span class="text-xs font-extrabold ${m.text}">${Math.round(m.val)}<span class="text-[10px] font-normal text-slate-400">/${m.goal}</span></span>
+              <span class="text-[11px] font-semibold text-slate-500">${c.label}</span>
+              <span class="text-[11px] font-bold ${c.text}">${pct}%</span>
             </div>
-            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden my-1.5">
-              <div class="h-full ${over ? 'bg-rose-500' : m.bar} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            <div class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">
+              ${c.val} <span class="text-xs font-medium text-slate-400">/ ${c.goal} ${c.unit}</span>
             </div>
-            <div class="text-[11px] ${statusColor} truncate">${statusText}</div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1.5">
+              <div class="h-full ${c.color} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-1">${remTxt}</div>
           </div>
         `;
       }).join('');
     }
 
     function renderPillars() {
-      const totals = getTotals();
+      const { activeTags } = calcTotals();
       let count = 0;
-      const html = PILLARS.map(p => {
-        const active = totals.tags.has(p.id);
+      const missing = [];
+      document.getElementById('pillarsGrid').innerHTML = PILLARS.map(p => {
+        const active = activeTags.has(p.id);
         if (active) count++;
+        else missing.push(p.label);
         return `
-          <div class="rounded-xl border p-2 transition ${active ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200 opacity-75'}">
+          <div class="rounded-xl border p-2.5 transition ${active ? 'bg-emerald-50 border-emerald-300 text-emerald-900 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-500'}">
             <div class="flex items-center justify-between">
               <span class="text-base">${p.icon}</span>
-              <span class="text-[11px] font-bold ${active ? 'text-emerald-700' : 'text-slate-400'}">${active ? '✓' : '○'}</span>
+              <span class="text-xs font-bold">${active ? '✅' : '○'}</span>
             </div>
-            <div class="text-xs font-bold mt-1 ${active ? 'text-emerald-900' : 'text-slate-700'} leading-tight">${p.label}</div>
-            <div class="text-[10px] ${active ? 'text-emerald-700' : 'text-slate-400'} truncate">${p.sub}</div>
+            <div class="text-xs font-bold mt-1 leading-tight">${p.label}</div>
+            <div class="text-[10px] opacity-75 truncate">${p.sub}</div>
           </div>
         `;
       }).join('');
 
-      document.getElementById('pillarsGrid').innerHTML = html;
-      document.getElementById('pillarsCount').textContent = `${count}/${PILLARS.length}`;
-
-      // Sugerencias inteligentes
-      const goals = getCurrentGoals();
-      const missingPillars = PILLARS.filter(p => !totals.tags.has(p.id)).map(p => p.label);
-      const remP = Math.round(goals.p - totals.p);
-      const remC = Math.round(goals.c - totals.c);
-      const tips = [];
-
-      if (missingPillars.length > 0) {
-        tips.push(`<strong>Pilares pendientes:</strong> ${missingPillars.join(', ')}.`);
+      document.getElementById('pillarsCount').textContent = `${count}/6`;
+      const sug = document.getElementById('smartSuggestions');
+      if (count === 6) {
+        sug.innerHTML = '🌟 <strong>¡6/6 pilares cubiertos hoy!</strong> Excelente soporte para tu mucosa intestinal, <em>Akkermansia</em> y piel.';
       } else {
-        tips.push(`🎉 <strong>¡6/6 pilares completados!</strong> Tu microbiota y gut lining están cubiertos hoy.`);
+        sug.innerHTML = `💡 <strong>Pendientes hoy:</strong> ${missing.join(', ')}. Prueba con granada, kéfir, psyllium, salmón o caldo de huesos.`;
       }
-      if (remP > 25) tips.push(`Te faltan <strong>${remP}g de proteína</strong> (pavo, merluza, Skyr o Whey).`);
-      if (remC > 40) tips.push(`Te faltan <strong>${remC}g de carbos</strong> (arroz/patata/boniato enfriado o avena sin gluten).`);
-
-      document.getElementById('smartSuggestions').innerHTML = tips.join(' · ');
     }
 
     function renderWeeklyPlants() {
-      const plants = getWeeklyUniquePlants();
-      const count = plants.length;
+      const ids = getLast7DaysPlantIds();
+      const count = ids.length;
       const pct = Math.min(100, Math.round((count / 30) * 100));
-
       document.getElementById('weeklyPlantsBadge').textContent = `${count} / 30`;
       document.getElementById('weeklyPlantsBar').style.width = `${pct}%`;
 
       const listEl = document.getElementById('weeklyPlantsList');
       if (count === 0) {
-        listEl.innerHTML = `<span class="text-xs text-slate-400">Añade frutas, verduras, semillas, legumbres o cereales sin gluten para sumar plantas esta semana.</span>`;
-        return;
+        listEl.innerHTML = '<span class="text-xs text-slate-400">Añade frutas, verduras, semillas, legumbres o hierbas para empezar a sumar plantas distintas esta semana.</span>';
+      } else {
+        listEl.innerHTML = ids.map(id => {
+          const f = getFoodById(id);
+          return `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-medium">🌱 ${f ? f.name : id}</span>`;
+        }).join('');
       }
-
-      listEl.innerHTML = plants.map(p => `
-        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-          🌱 ${p.name.replace(/\s*\(.*?\)\s*/g, '')}
-        </span>
-      `).join('');
     }
 
     function renderFlareMode() {
@@ -1248,226 +1748,209 @@
       const sw = document.getElementById('flareModeSwitch');
       const knob = document.getElementById('flareModeKnob');
       const desc = document.getElementById('flareModeDesc');
-
       if (state.flareMode) {
-        box.className = 'rounded-xl border border-amber-300 bg-amber-50 p-3 flex items-center justify-between gap-3 transition';
-        sw.className = 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-amber-500 transition-colors duration-200 focus:outline-none';
+        box.className = 'rounded-xl border border-rose-300 bg-rose-50 p-3 flex items-center justify-between gap-3 transition';
+        sw.classList.remove('bg-slate-300'); sw.classList.add('bg-rose-500');
         sw.setAttribute('aria-checked', 'true');
-        knob.className = 'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition duration-200 translate-x-5';
-        desc.className = 'text-[11px] text-amber-800 font-medium mt-0.5';
-        desc.textContent = 'ACTIVO: Señalizando alimentos altos en histamina y evitándolos en el Plan Anti-Neurodermitis y el Optimizador.';
+        knob.classList.remove('translate-x-0'); knob.classList.add('translate-x-5');
+        desc.textContent = 'ACTIVO: Los alimentos altos en histamina muestran aviso ⚠️ y el optimizador los evita.';
       } else {
         box.className = 'rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between gap-3 transition';
-        sw.className = 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 transition-colors duration-200 focus:outline-none';
+        sw.classList.remove('bg-rose-500'); sw.classList.add('bg-slate-300');
         sw.setAttribute('aria-checked', 'false');
-        knob.className = 'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition duration-200 translate-x-0';
-        desc.className = 'text-[11px] text-slate-500 mt-0.5';
+        knob.classList.remove('translate-x-5'); knob.classList.add('translate-x-0');
         desc.textContent = 'Actívalo si tienes picor o brote de neurodermitis para señalizar y evitar alimentos ricos en histamina.';
       }
     }
 
     function renderWater() {
-      const baseGoal = getCurrentGoals().water || 12;
-      const goal = baseGoal + (state.twoCoffees ? 1 : 0);
-      const pct = Math.min(100, Math.round((state.water / Math.max(1, goal)) * 100));
-      const liters = ((state.water * 250) / 1000).toFixed(2).replace('.', ',');
-      const goalLiters = ((goal * 250) / 1000).toFixed(2).replace('.', ',');
+      const goals = getActiveGoals();
+      const target = goals.water;
+      const cur = state.water || 0;
+      const liters = (cur * 0.25).toFixed(2).replace('.', ',');
+      const pct = Math.min(100, Math.round((cur / Math.max(1, target)) * 100));
 
-      document.getElementById('waterSummaryBadge').textContent = `${state.water} / ${goal} vasos (${liters} / ${goalLiters} L)${state.twoCoffees ? ' · +1 ☕' : ''}`;
+      document.getElementById('waterSummaryBadge').textContent = `${cur} / ${target} vasos (${liters} L)`;
       document.getElementById('waterProgressBar').style.width = `${pct}%`;
 
       const coffeeBtn = document.getElementById('twoCoffeesBtn');
-      if (coffeeBtn) {
-        coffeeBtn.className = state.twoCoffees
-          ? 'px-2.5 h-9 rounded-xl border text-xs font-semibold transition flex items-center gap-1 bg-amber-100 border-amber-300 text-amber-900 shadow-sm'
-          : 'px-2.5 h-9 rounded-xl border text-xs font-semibold transition flex items-center gap-1 bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700';
-        coffeeBtn.textContent = state.twoCoffees ? '☕ 2 cafés (+1 ✓)' : '☕ 2 cafés (+1 vaso)';
+      if (state.twoCoffees) {
+        coffeeBtn.className = 'px-2.5 h-9 rounded-xl border text-xs font-semibold transition flex items-center gap-1 bg-amber-50 border-amber-300 text-amber-900 shadow-sm';
+        coffeeBtn.textContent = '☕ 2 cafés (+1 vaso ✓)';
+      } else {
+        coffeeBtn.className = 'px-2.5 h-9 rounded-xl border text-xs font-semibold transition flex items-center gap-1 bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700';
+        coffeeBtn.textContent = '☕ 2 cafés (+1 vaso)';
       }
 
-      let glassesHtml = '';
-      const totalIcons = Math.max(goal, state.water);
-      for (let i = 1; i <= totalIcons; i++) {
-        const filled = i <= state.water;
-        glassesHtml += `
-          <button onclick="setWater(${i === state.water ? i - 1 : i})"
-            title="${i} vaso(s) (${i * 250} ml)"
-            class="w-8 h-8 rounded-lg border text-sm flex items-center justify-center transition active:scale-95 ${filled ? 'bg-sky-500 border-sky-600 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-300 hover:border-sky-300'}">
+      const totalGlasses = Math.max(target, cur);
+      let html = '';
+      for (let i = 1; i <= totalGlasses; i++) {
+        const filled = i <= cur;
+        html += `
+          <button onclick="setWater(${i})" title="Vaso ${i}"
+            class="w-9 h-9 rounded-xl border text-sm font-bold transition active:scale-95 ${filled ? 'bg-sky-500 border-sky-600 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-300 hover:border-sky-300'}">
             💧
           </button>
         `;
       }
-      document.getElementById('waterGlassesGrid').innerHTML = glassesHtml;
+      document.getElementById('waterGlassesGrid').innerHTML = html;
     }
 
     function renderSupplements() {
-      const sups = getAllSupplements();
-      document.getElementById('supplementsGrid').innerHTML = sups.map(s => {
-        const active = state.supplementsTaken.includes(s.id);
+      const allSups = getAllSupplements();
+      document.getElementById('supplementsGrid').innerHTML = allSups.map(s => {
+        const taken = state.supplementsTaken.includes(s.id);
         return `
-          <button onclick="toggleSupplement('${s.id}')"
-            class="px-3 py-2 rounded-xl border text-left transition active:scale-[0.98] flex items-center gap-2 ${active ? 'bg-emerald-600 border-emerald-700 text-white shadow-sm' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'}">
-            <span class="text-base leading-none">${s.icon || '💊'}</span>
-            <div>
-              <div class="text-xs font-bold leading-tight">${s.name} <span class="font-normal opacity-80">(${s.dose})</span></div>
-              <div class="text-[10px] ${active ? 'text-emerald-100' : 'text-slate-400'}">${s.note || ''}</div>
-            </div>
-            <span class="text-xs font-bold ml-1">${active ? '✓' : '+'}</span>
+          <button onclick="toggleSupplement('${s.id}')" title="${s.note || ''}"
+            class="px-3 py-2 rounded-xl border text-xs font-semibold transition flex items-center gap-1.5 active:scale-95 ${taken ? 'bg-emerald-600 border-emerald-700 text-white shadow-sm' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'}">
+            <span>${s.icon}</span>
+            <span>${s.name}</span>
+            <span class="text-[10px] opacity-80">(${s.dose})</span>
           </button>
         `;
       }).join('');
     }
 
-    function renderMicroCard(item, val) {
-      const pct = Math.min(100, Math.round(val || 0));
-      const color = pct >= 70 ? 'bg-emerald-500' : (pct >= 35 ? 'bg-amber-400' : 'bg-rose-400');
-      const badge = pct >= 70 ? 'text-emerald-700 bg-emerald-50' : (pct >= 35 ? 'text-amber-700 bg-amber-50' : 'text-rose-700 bg-rose-50');
-      return `
-        <div class="rounded-xl border border-slate-200 p-2.5 bg-slate-50/70">
-          <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="text-xs font-bold text-slate-800">${item.name}</span>
-            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ${badge}">${Math.round(val || 0)}%</span>
-          </div>
-          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mb-1.5">
-            <div class="h-full ${color} rounded-full transition-all duration-300" style="width:${pct}%"></div>
-          </div>
-          <p class="text-[10px] text-slate-600 leading-snug">${item.role}</p>
-          ${pct < 70 ? `<p class="text-[10px] text-slate-400 mt-0.5 truncate">💡 ${item.sources}</p>` : ''}
-        </div>
-      `;
-    }
-
-    function renderMicronutrients() {
-      const totals = getMicroTotals();
+    function renderMicros() {
+      const totals = calcMicros();
 
       // Vitaminas
-      const allVits = [...VITAMINS_META.lipo, ...VITAMINS_META.hidro];
-      const vitOk = allVits.filter(v => (totals[v.id] || 0) >= 70).length;
-      document.getElementById('vitaminsBadge').textContent = `${vitOk}/${allVits.length} óptimas`;
-
-      document.getElementById('vitaminsContent').innerHTML = `
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">Liposolubles (A, D, E, K — ligadas a grasas)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-            ${VITAMINS_META.lipo.map(v => renderMicroCard(v, totals[v.id])).join('')}
+      let vitOpt = 0;
+      const vitGroups = ['Liposolubles', 'Hidrosolubles'];
+      const vitHtml = vitGroups.map(g => {
+        const items = VITAMIN_DEFS.filter(d => d.group === g);
+        return `
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${g}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${items.map(d => {
+                const pct = Math.round(totals[d.key] || 0);
+                if (pct >= 80) vitOpt++;
+                const barW = Math.min(100, pct);
+                const barColor = pct >= 80 ? 'bg-emerald-500' : (pct >= 40 ? 'bg-amber-400' : 'bg-slate-300');
+                return `
+                  <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                    <div class="flex justify-between text-xs font-bold text-slate-800">
+                      <span>${d.label}</span>
+                      <span class="${pct >= 80 ? 'text-emerald-700' : 'text-slate-600'}">${pct}%</span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 mb-1.5">${d.sub}</div>
+                    <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full ${barColor} rounded-full" style="width:${barW}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
           </div>
-        </div>
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">Hidrosolubles (Grupo B y C)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${VITAMINS_META.hidro.map(v => renderMicroCard(v, totals[v.id])).join('')}
-          </div>
-        </div>
-      `;
+        `;
+      }).join('');
+      document.getElementById('vitaminsContent').innerHTML = vitHtml;
+      document.getElementById('vitaminsBadge').textContent = `${vitOpt}/${VITAMIN_DEFS.length} óptimas`;
 
       // Minerales
-      const allMins = [...MINERALS_META.macro, ...MINERALS_META.oligo];
-      const minOk = allMins.filter(m => (totals[m.id] || 0) >= 70).length;
-      document.getElementById('mineralsBadge').textContent = `${minOk}/${allMins.length} óptimos`;
-
-      document.getElementById('mineralsContent').innerHTML = `
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">Macrominerales (Calcio, Fósforo, Magnesio, Sodio, Potasio, Cloro)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            ${MINERALS_META.macro.map(m => renderMicroCard(m, totals[m.id])).join('')}
+      let minOpt = 0;
+      const minGroups = ['Macrominerales', 'Oligoelementos'];
+      const minHtml = minGroups.map(g => {
+        const items = MINERAL_DEFS.filter(d => d.group === g);
+        return `
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${g}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${items.map(d => {
+                const pct = Math.round(totals[d.key] || 0);
+                if (pct >= 80) minOpt++;
+                const barW = Math.min(100, pct);
+                const barColor = pct >= 80 ? 'bg-teal-500' : (pct >= 40 ? 'bg-amber-400' : 'bg-slate-300');
+                return `
+                  <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                    <div class="flex justify-between text-xs font-bold text-slate-800">
+                      <span>${d.label}</span>
+                      <span class="${pct >= 80 ? 'text-teal-700' : 'text-slate-600'}">${pct}%</span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 mb-1.5">${d.sub}</div>
+                    <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full ${barColor} rounded-full" style="width:${barW}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
           </div>
-        </div>
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">Oligoelementos (Hierro, Zinc, Selenio, Yodo, Cobre)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            ${MINERALS_META.oligo.map(m => renderMicroCard(m, totals[m.id])).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderMealTabs() {
-      document.getElementById('mealTabs').innerHTML = MEALS.map(m => `
-        <button onclick="setActiveMeal('${m.id}')"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${state.activeMeal === m.id ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
-          ${m.icon} ${m.label}
-        </button>
-      `).join('');
-    }
-
-    function renderCategoryTabs() {
-      document.getElementById('categoryTabs').innerHTML = CATEGORIES.map(cat => `
-        <button onclick="setActiveCategory('${cat}')"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${state.activeCategory === cat ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
-          ${cat}
-        </button>
-      `).join('');
+        `;
+      }).join('');
+      document.getElementById('mineralsContent').innerHTML = minHtml;
+      document.getElementById('mineralsBadge').textContent = `${minOpt}/${MINERAL_DEFS.length} óptimos`;
     }
 
     function renderCatalog() {
-      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-      let foods = getAllFoods();
+      // Pestañas de comida destino
+      document.getElementById('mealTabs').innerHTML = MEALS.map(m => `
+        <button onclick="state.activeMeal='${m.id}'; saveState(); renderCatalog();"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${state.activeMeal === m.id ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+          ${m.icon} ${m.label}
+        </button>
+      `).join('');
 
-      if (state.activeCategory === 'Gut Lining ⭐') {
-        foods = foods.filter(f => (f.tags || []).includes('Gut Lining'));
-      } else if (state.activeCategory !== 'Todos') {
-        foods = foods.filter(f => f.cat === state.activeCategory);
-      }
+      // Pestañas de categoría
+      document.getElementById('categoryTabs').innerHTML = CATEGORIES.map(cat => `
+        <button onclick="state.activeCategory='${cat}'; renderCatalog();"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${state.activeCategory === cat ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
+          ${cat}
+        </button>
+      `).join('');
 
-      if (q) {
-        foods = foods.filter(f =>
-          f.name.toLowerCase().includes(q) ||
-          f.cat.toLowerCase().includes(q) ||
-          (f.tags || []).some(t => t.toLowerCase().includes(q))
-        );
-      }
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const foods = getAllFoods().filter(f => {
+        if (q && !f.name.toLowerCase().includes(q) && !(f.tags || []).some(t => t.toLowerCase().includes(q))) return false;
+        if (state.activeCategory === 'Todos') return true;
+        if (state.activeCategory === 'Gut Lining ⭐') return (f.tags || []).includes('Gut Lining');
+        return f.cat === state.activeCategory;
+      });
 
+      const grid = document.getElementById('catalogGrid');
       if (foods.length === 0) {
-        document.getElementById('catalogGrid').innerHTML = `
-          <div class="col-span-full text-center py-6 text-xs text-slate-400">
-            No se encontraron alimentos con ese filtro.
-          </div>
-        `;
+        grid.innerHTML = '<div class="col-span-full text-center py-6 text-xs text-slate-400">No se encontraron alimentos con ese filtro.</div>';
         return;
       }
 
-      document.getElementById('catalogGrid').innerHTML = foods.map(f => {
-        const m = calcFoodMacros(f, f.defaultQty);
-        const isHistamine = state.flareMode && HISTAMINE_FOOD_IDS.has(f.id);
-
-        const tagBadges = (f.tags || []).map(t =>
-          `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100 font-medium">${t}</span>`
-        ).join('');
-
-        const histamineBadge = isHistamine
-          ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 font-bold">⚠️ Histamina</span>`
-          : '';
+      grid.innerHTML = foods.map(f => {
+        const isHist = state.flareMode && HISTAMINE_FOOD_IDS.has(f.id);
+        const tagsHtml = [
+          ...(isHist ? ['<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-bold">⚠️ Histamina</span>'] : []),
+          ...(f.tags || []).map(t => `<span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-semibold">${t}</span>`)
+        ].join('');
 
         const quickHtml = (f.quickBtns || []).map(qb => `
-          <button onclick="addFood('${f.id}', ${qb.qty})"
-            class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-[11px] font-semibold transition">
+          <button onclick="addFoodToLog('${f.id}', ${qb.qty})"
+            class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 text-[11px] font-semibold transition active:scale-95">
             ${qb.label}
           </button>
         `).join('');
 
+        const refLabel = f.unit === 'ud' ? '1 ud' : `100 ${f.unit}`;
+
         return `
-          <div class="rounded-xl border p-3 transition flex flex-col justify-between gap-2 ${isHistamine ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-white hover:border-emerald-300'}">
+          <div class="rounded-xl border ${isHist ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-white'} p-3 flex flex-col justify-between gap-2 shadow-sm">
             <div>
-              <div class="flex items-start justify-between gap-1.5">
-                <h4 class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">${f.name}</h4>
-                <span class="text-[10px] font-semibold text-slate-400 shrink-0">${f.cat}</span>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${f.name}</h3>
+                <span class="text-[10px] font-semibold text-slate-400 shrink-0">${refLabel}</span>
               </div>
-              <div id="preview-${f.id}" class="text-[11px] text-slate-500 mt-1">
-                <strong>${Math.round(m.kcal)} kcal</strong> · P ${m.p.toFixed(1)}g · C ${m.c.toFixed(1)}g · G ${m.f.toFixed(1)}g
+              <div class="text-[11px] text-slate-500 mt-1">
+                <strong>${f.kcal}</strong> kcal · P ${f.p}g · C ${f.c}g · G ${f.f}g
               </div>
-              ${(tagBadges || histamineBadge) ? `<div class="flex flex-wrap gap-1 mt-1.5">${histamineBadge}${tagBadges}</div>` : ''}
+              ${tagsHtml ? `<div class="flex flex-wrap gap-1 mt-1.5">${tagsHtml}</div>` : ''}
             </div>
 
             <div class="space-y-1.5 pt-1 border-t border-slate-100">
               ${quickHtml ? `<div class="flex flex-wrap gap-1">${quickHtml}</div>` : ''}
               <div class="flex items-center gap-1.5">
-                <div class="flex items-center flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
-                  <input id="qty-${f.id}" type="number" min="1" step="${f.unit === 'ud' ? 1 : 5}" value="${f.defaultQty}"
-                    oninput="updateCatalogPreview('${f.id}')"
-                    class="w-full bg-transparent text-xs font-bold text-slate-800 focus:outline-none" />
-                  <span class="text-[11px] text-slate-400 font-semibold ml-1">${f.unit}</span>
-                </div>
-                <button onclick="addFoodFromInput('${f.id}')"
-                  class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold transition shrink-0">
+                <input id="qty-input-${f.id}" type="number" value="${f.defaultQty}" min="1"
+                  class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-800 bg-slate-50" />
+                <span class="text-[11px] text-slate-500">${f.unit}</span>
+                <button onclick="addFoodToLog('${f.id}')"
+                  class="ml-auto px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition active:scale-95">
                   + Añadir
                 </button>
               </div>
@@ -1477,779 +1960,102 @@
       }).join('');
     }
 
-    function updateCatalogPreview(foodId) {
-      const food = getFoodById(foodId);
-      const input = document.getElementById(`qty-${foodId}`);
-      const preview = document.getElementById(`preview-${foodId}`);
-      if (!food || !input || !preview) return;
-      const qty = Math.max(0, parseFloat(input.value) || 0);
-      const m = calcFoodMacros(food, qty);
-      preview.innerHTML = `<strong>${Math.round(m.kcal)} kcal</strong> · P ${m.p.toFixed(1)}g · C ${m.c.toFixed(1)}g · G ${m.f.toFixed(1)}g`;
-    }
-
     function renderDailyLog() {
-      document.getElementById('totalItemsBadge').textContent = `${state.log.length} alimento${state.log.length === 1 ? '' : 's'}`;
       const container = document.getElementById('dailyLogContainer');
+      document.getElementById('totalItemsBadge').textContent = `${state.log.length} alimento${state.log.length === 1 ? '' : 's'}`;
 
       if (state.log.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">
-            Aún no hay alimentos registrados en esta fecha. Usa el catálogo o los botones rápidos de arriba.
-          </div>
-        `;
+        container.innerHTML = '<div class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Aún no has añadido alimentos este día. Elige alguno del catálogo o usa un plan rápido.</div>';
         return;
       }
 
-      container.innerHTML = MEALS.map(meal => {
-        const items = state.log.filter(i => i.meal === meal.id);
+      container.innerHTML = MEALS.map(m => {
+        const items = state.log.filter(i => i.meal === m.id);
         if (items.length === 0) return '';
-
-        let mKcal = 0, mP = 0, mC = 0, mF = 0;
-        const rows = items.map(item => {
-          const food = getFoodById(item.foodId);
-          if (!food) return '';
-          const m = calcFoodMacros(food, item.qty);
-          mKcal += m.kcal; mP += m.p; mC += m.c; mF += m.f;
-          const step = food.step || (food.unit === 'ud' ? 1 : 25);
-          const isHist = state.flareMode && HISTAMINE_FOOD_IDS.has(food.id);
-
+        let mkcal = 0, mp = 0, mc = 0, mf = 0;
+        const rowsHtml = items.map(entry => {
+          const f = getFoodById(entry.foodId);
+          if (!f) return '';
+          const mac = calcItemMacros(f, entry.qty);
+          mkcal += mac.kcal; mp += mac.p; mc += mac.c; mf += mac.f;
+          const isHist = state.flareMode && HISTAMINE_FOOD_IDS.has(f.id);
           return `
-            <div class="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-0">
-              <div class="min-w-[140px] flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 py-2 border-t border-slate-100 first:border-t-0">
+              <div class="min-w-0 flex-1">
                 <div class="text-xs sm:text-sm font-semibold text-slate-800 flex items-center gap-1.5 flex-wrap">
-                  <span>${food.name}</span>
-                  ${isHist ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 font-bold">⚠️ Histamina</span>` : ''}
+                  <span>${f.name}</span>
+                  ${isHist ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">⚠️ Histamina</span>' : ''}
                 </div>
                 <div class="text-[11px] text-slate-500">
-                  ${Math.round(m.kcal)} kcal · P ${m.p.toFixed(1)}g · C ${m.c.toFixed(1)}g · G ${m.f.toFixed(1)}g
+                  ${Math.round(mac.kcal)} kcal · P ${mac.p.toFixed(1)}g · C ${mac.c.toFixed(1)}g · G ${mac.f.toFixed(1)}g
                 </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="adjustLogQty('${item.uid}', -${step})"
-                  class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
-                  −
-                </button>
-                <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 w-20">
-                  <input type="number" min="1" value="${item.qty}"
-                    onchange="setLogQty('${item.uid}', this.value)"
-                    class="w-full bg-transparent text-xs font-bold text-center text-slate-800 focus:outline-none" />
-                  <span class="text-[10px] text-slate-400 ml-0.5">${food.unit}</span>
-                </div>
-                <button onclick="adjustLogQty('${item.uid}', ${step})"
-                  class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
-                  +
-                </button>
-                <button onclick="removeLogItem('${item.uid}')" title="Quitar"
-                  class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition ml-1">
-                  ✕
-                </button>
+              <div class="flex items-center gap-1">
+                <button onclick="stepLogQty('${entry.uid}', -1)"
+                  class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">−</button>
+                <input type="number" value="${entry.qty}" min="1" onchange="updateLogQty('${entry.uid}', this.value)"
+                  class="w-16 text-center py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-800 bg-slate-50" />
+                <span class="text-[11px] text-slate-500 w-6">${f.unit}</span>
+                <button onclick="stepLogQty('${entry.uid}', 1)"
+                  class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">+</button>
+                <button onclick="removeLogItem('${entry.uid}')" title="Eliminar"
+                  class="ml-1 w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">✕</button>
               </div>
             </div>
           `;
         }).join('');
 
         return `
-          <div class="rounded-xl border border-slate-200 p-3 bg-white">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-1 border-b border-slate-100">
-              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${meal.icon} ${meal.label}</h3>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900">${m.icon} ${m.label}</h3>
               <span class="text-[11px] font-semibold text-slate-500">
-                ${Math.round(mKcal)} kcal · P ${Math.round(mP)}g · C ${Math.round(mC)}g · G ${Math.round(mF)}g
+                ${Math.round(mkcal)} kcal · P ${Math.round(mp)}g · C ${Math.round(mc)}g · G ${Math.round(mf)}g
               </span>
             </div>
-            <div>${rows}</div>
+            <div class="bg-white rounded-xl border border-slate-200 px-3">
+              ${rowsHtml}
+            </div>
           </div>
         `;
       }).join('');
     }
 
-    function applyCollapsedStates() {
+    function renderCollapsedStates() {
       const map = [
-        { key: 'vitamins', contentId: 'vitaminsContent', btnId: 'vitaminsToggleBtn', openText: '▲ Ocultar', closeText: '▼ Ver detalle' },
-        { key: 'minerals', contentId: 'mineralsContent', btnId: 'mineralsToggleBtn', openText: '▲ Ocultar', closeText: '▼ Ver detalle' },
-        { key: 'catalog',  contentId: 'catalogContent',  btnId: 'catalogToggleBtn',  openText: '▲ Ocultar', closeText: '▼ Mostrar' }
+        { key: 'vitamins', content: 'vitaminsContent', btn: 'vitaminsToggleBtn' },
+        { key: 'minerals', content: 'mineralsContent', btn: 'mineralsToggleBtn' },
+        { key: 'catalog',  content: 'catalogContent',  btn: 'catalogToggleBtn' }
       ];
-      map.forEach(s => {
-        const isCollapsed = !!state.collapsed[s.key];
-        const content = document.getElementById(s.contentId);
-        const btn = document.getElementById(s.btnId);
-        if (content) content.classList.toggle('hidden', isCollapsed);
-        if (btn) btn.textContent = isCollapsed ? s.closeText : s.openText;
+      map.forEach(item => {
+        const isCol = !!state.collapsed[item.key];
+        document.getElementById(item.content).classList.toggle('hidden', isCol);
+        document.getElementById(item.btn).textContent = isCol ? '▼ Ver detalle' : '▲ Ocultar';
       });
     }
 
-    // =========================================================================
-    // 6. ACCIONES DEL USUARIO Y NAVEGACIÓN DE FECHAS
-    // =========================================================================
-    function toggleSection(key) {
-      state.collapsed[key] = !state.collapsed[key];
-      saveState();
-      applyCollapsedStates();
-    }
-
-    function setMode(mode) {
-      state.mode = mode;
-      saveState();
-      renderAll();
-      showToast(mode === 'training' ? '🏋️ Modo Día de Entreno activado' : '🧘 Modo Día de Descanso activado');
-    }
-
-    function changeDate(offsetDays) {
-      syncWorkingStateIntoDays();
-      const d = parseDateKey(state.currentDate || getTodayKey());
-      d.setDate(d.getDate() + offsetDays);
-      loadDayIntoWorkingState(formatDateKey(d));
-      optimizerState = { active: false, variationIdx: 0, addedUids: [] };
-      document.getElementById('optimizerBanner').classList.add('hidden');
-      renderAll();
-    }
-
-    function goToDate(dateKey) {
-      if (!dateKey) return;
-      syncWorkingStateIntoDays();
-      loadDayIntoWorkingState(dateKey);
-      optimizerState = { active: false, variationIdx: 0, addedUids: [] };
-      document.getElementById('optimizerBanner').classList.add('hidden');
-      renderAll();
-    }
-
-    function goToToday() {
-      goToDate(getTodayKey());
-    }
-
-    function toggleFlareMode() {
-      state.flareMode = !state.flareMode;
-      saveState();
-      renderAll();
-      showToast(state.flareMode
-        ? '🔥 Modo Brote Activo: señalizando y evitando alimentos con histamina'
-        : '✅ Modo Brote desactivado');
-    }
-
-    function resetWeeklyPlants() {
-      state.plantsResetDate = state.currentDate || getTodayKey();
-      saveState();
-      renderWeeklyPlants();
-      showToast('🌱 Contador semanal de plantas reiniciado desde esta fecha');
-    }
-
-    function setActiveMeal(mealId) {
-      state.activeMeal = mealId;
-      saveState();
-      renderMealTabs();
-    }
-
-    function setActiveCategory(cat) {
-      state.activeCategory = cat;
-      saveState();
-      renderCategoryTabs();
-      renderCatalog();
-    }
-
-    function addFoodFromInput(foodId) {
-      const input = document.getElementById(`qty-${foodId}`);
-      const qty = parseFloat(input?.value);
-      if (!qty || qty <= 0) return;
-      addFood(foodId, qty);
-    }
-
-    function addFood(foodId, qty, mealOverride = null, silent = false) {
-      const food = getFoodById(foodId);
-      if (!food) return null;
-      const meal = mealOverride || state.activeMeal;
-      const uid = 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-      state.log.push({ uid, foodId, meal, qty });
-      saveState();
-      if (!silent) {
-        renderAll();
-        showToast(`Añadido: ${food.name} (${qty} ${food.unit})`);
-      }
-      return uid;
-    }
-
-    function adjustLogQty(uid, delta) {
-      const item = state.log.find(i => i.uid === uid);
-      if (!item) return;
-      item.qty = Math.max(1, Math.round((item.qty + delta) * 10) / 10);
-      saveState();
-      renderAll();
-    }
-
-    function setLogQty(uid, val) {
-      const item = state.log.find(i => i.uid === uid);
-      const num = parseFloat(val);
-      if (!item || isNaN(num) || num <= 0) {
-        renderDailyLog();
-        return;
-      }
-      item.qty = num;
-      saveState();
-      renderAll();
-    }
-
-    function removeLogItem(uid) {
-      state.log = state.log.filter(i => i.uid !== uid);
-      saveState();
-      renderAll();
-    }
-
-    function changeWater(delta) {
-      state.water = Math.max(0, state.water + delta);
-      saveState();
-      renderWater();
-    }
-
-    function setWater(count) {
-      state.water = Math.max(0, count);
-      saveState();
-      renderWater();
-    }
-
-    function toggleTwoCoffees() {
-      state.twoCoffees = !state.twoCoffees;
-      saveState();
-      renderWater();
-      showToast(state.twoCoffees
-        ? '☕ +1 vaso extra añadido al objetivo de agua de hoy'
-        : '💧 Objetivo de agua normal restaurado');
-    }
-
-    function toggleSupplement(supId) {
-      const idx = state.supplementsTaken.indexOf(supId);
-      if (idx >= 0) state.supplementsTaken.splice(idx, 1);
-      else state.supplementsTaken.push(supId);
-      saveState();
-      renderSupplements();
-      renderPillars();
-      renderMicronutrients();
-    }
-
-    // =========================================================================
-    // 7. PLANES RÁPIDOS (Desayuno habitual, Anti-Neurodermitis, Optimizador)
-    // =========================================================================
-    function loadHabitualBreakfast() {
-      const prevLog = JSON.parse(JSON.stringify(state.log));
-      const items = [
-        { id: 'kefir',        qty: 500 },
-        { id: 'aguacate',     qty: 150 },
-        { id: 'calabaza-sem', qty: 25  },
-        { id: 'higo',         qty: 1   },
-        { id: 'kiwi',         qty: 75  },
-        { id: 'huevos',       qty: 240 },
-        { id: 'nuez-brasil',  qty: 10  }
-      ];
-      items.forEach(it => addFood(it.id, it.qty, 'desayuno', true));
-      renderAll();
-      showToast('🥑 Desayuno habitual cargado (con 4 huevos y 2 nueces de Brasil)', () => {
-        state.log = prevLog;
-        saveState();
-        renderAll();
-      });
-    }
-
-    function loadAntiNeurodermitisPlan() {
-      const prevLog = JSON.parse(JSON.stringify(state.log));
-      const isRest = state.mode === 'rest';
-      const isFlare = state.flareMode;
-
-      // Reemplazar el día completo con el plan exacto adaptado al modo y al Modo Brote
-      state.log = [];
-      const plan = [
-        // Desayuno
-        { meal: 'desayuno', id: 'kefir',        qty: 250 },
-        { meal: 'desayuno', id: 'avena-sg',     qty: 60  },
-        { meal: 'desayuno', id: 'huevos',       qty: 120 },
-        { meal: 'desayuno', id: 'arandanos',    qty: 100 },
-        { meal: 'desayuno', id: 'kiwi',         qty: 75  },
-        { meal: 'desayuno', id: 'lino',         qty: 15  },
-        { meal: 'desayuno', id: 'calabaza-sem', qty: 20  },
-        { meal: 'desayuno', id: 'nuez-brasil',  qty: 10  },
-        // Comida
-        { meal: 'comida',   id: 'pavo',         qty: 150 },
-        { meal: 'comida',   id: 'arroz-enf',    qty: isRest ? 180 : 250 },
-        { meal: 'comida',   id: 'zanahoria',    qty: 150 },
-        { meal: 'comida',   id: 'calabacin',    qty: 150 },
-        { meal: 'comida',   id: 'curcuma',      qty: 5   },
-        { meal: 'comida',   id: 'aove',         qty: 10  },
-        ...(isFlare ? [] : [{ meal: 'comida', id: 'chucrut', qty: 40 }]),
-        // Merienda
-        { meal: 'merienda', id: 'papaya',       qty: 150 },
-        { meal: 'merienda', id: 'colageno',     qty: 10  },
-        { meal: 'merienda', id: 'te-verde',     qty: 250 },
-        ...(isRest ? [] : [
-          { meal: 'merienda', id: 'platano-v',  qty: 110 },
-          { meal: 'merienda', id: 'datiles',    qty: 1   }
-        ]),
-        // Cena
-        { meal: 'cena',     id: 'caldo-huesos', qty: 250 },
-        { meal: 'cena',     id: 'salmon',       qty: 140 },
-        { meal: 'cena',     id: 'boniato-enf',  qty: isRest ? 130 : 200 },
-        { meal: 'cena',     id: 'brocoli',      qty: 150 },
-        { meal: 'cena',     id: 'aove',         qty: 5   }
-      ];
-
-      plan.forEach(p => addFood(p.id, p.qty, p.meal, true));
-      renderAll();
-      showToast(`🛡️ Plan Anti-Neurodermitis (${isRest ? 'Descanso' : 'Entreno'}${isFlare ? ' · Baja Histamina' : ''}) cargado`, () => {
-        state.log = prevLog;
-        saveState();
-        renderAll();
-      });
-    }
-
-    // 4 combinaciones culinarias para el optimizador
-    const OPTIMIZER_VARIATIONS = [
-      {
-        title: 'Combinación 1: Pollo, Arroz enfriado & Salmón',
-        comida:   { protein: 'pollo',   carb: 'arroz-enf',   veg: ['brocoli', 'zanahoria'], extra: 'chucrut' },
-        merienda: { protein: 'skyr',    fruit: 'arandanos',  carb: 'platano-v', extra: 'te-verde' },
-        cena:     { protein: 'salmon',  carb: 'lenteja-roja',veg: ['calabacin'], extra: 'caldo-huesos' }
-      },
-      {
-        title: 'Combinación 2: Pavo, Patata enfriada & Merluza',
-        comida:   { protein: 'pavo',    carb: 'patata-enf',  veg: ['zanahoria', 'calabacin'], extra: 'curcuma' },
-        merienda: { protein: 'whey',    fruit: 'frambuesas', carb: 'platano-v', extra: 'te-verde' },
-        cena:     { protein: 'merluza', carb: 'quinoa',      veg: ['brocoli'], extra: 'miso' }
-      },
-      {
-        title: 'Combinación 3: Salmón, Boniato & Pollo/Tempeh',
-        comida:   { protein: 'salmon',  carb: 'boniato-enf', veg: ['brocoli', 'pepino'], extra: 'chucrut' },
-        merienda: { protein: 'kefir',   fruit: 'granada',    carb: 'manzana-as', extra: 'colageno' },
-        cena:     { protein: 'tempeh',  carb: 'arroz-enf',   veg: ['calabacin'], extra: 'caldo-huesos' }
-      },
-      {
-        title: 'Combinación 4: Merluza, Quinoa & Pollo',
-        comida:   { protein: 'merluza', carb: 'quinoa',      veg: ['alcachofas', 'zanahoria'], extra: 'aove' },
-        merienda: { protein: 'skyr',    fruit: 'papaya',     carb: 'platano-v', extra: 'te-verde' },
-        cena:     { protein: 'pollo',   carb: 'patata-enf',  veg: ['pimiento'], extra: 'caldo-huesos' }
-      }
-    ];
-
-    function sanitizeForFlareMode(foodId) {
-      if (!state.flareMode || !HISTAMINE_FOOD_IDS.has(foodId)) return foodId;
-      const swaps = {
-        'chucrut': 'curcuma',
-        'kimchi':  'curcuma',
-        'miso':    'caldo-huesos',
-        'tempeh':  'pavo',
-        'sardinas':'merluza',
-        'naranja': 'papaya',
-        'espinacas':'calabacin'
-      };
-      return swaps[foodId] || foodId;
-    }
-
-    function runDayOptimizer(variationIdx = null) {
-      // Si ya había una recomendación activa y el usuario rota, primero quitamos la anterior
-      if (optimizerState.active && optimizerState.addedUids.length > 0) {
-        state.log = state.log.filter(i => !optimizerState.addedUids.includes(i.uid));
-      }
-
-      const idx = variationIdx !== null ? variationIdx % OPTIMIZER_VARIATIONS.length : optimizerState.variationIdx;
-      const v = OPTIMIZER_VARIATIONS[idx];
-      const goals = getCurrentGoals();
-      const totals = getTotals();
-
-      let remP = Math.max(0, goals.p - totals.p);
-      let remC = Math.max(0, goals.c - totals.c);
-      let remF = Math.max(0, goals.f - totals.f);
-
-      if (remP < 10 && remC < 20 && remF < 10) {
-        showToast('🎉 ¡Ya estás muy cerca de tus objetivos diarios!');
-        return;
-      }
-
-      const added = [];
-      const addOpt = (rawId, qty, meal) => {
-        if (qty <= 0) return;
-        const id = sanitizeForFlareMode(rawId);
-        const uid = addFood(id, Math.round(qty), meal, true);
-        if (uid) added.push(uid);
-      };
-
-      // Si el desayuno está vacío, añadir base ligera
-      const hasBreakfast = state.log.some(i => i.meal === 'desayuno');
-      if (!hasBreakfast) {
-        addOpt('skyr', 250, 'desayuno');
-        addOpt('avena-sg', 50, 'desayuno');
-        addOpt('arandanos', 100, 'desayuno');
-        addOpt('lino', 15, 'desayuno');
-      }
-
-      // Recalcular restantes tras desayuno
-      const afterB = getTotals();
-      remP = Math.max(0, goals.p - afterB.p);
-      remC = Math.max(0, goals.c - afterB.c);
-      remF = Math.max(0, goals.f - afterB.f);
-
-      const hasComida = state.log.some(i => i.meal === 'comida');
-      const hasMerienda = state.log.some(i => i.meal === 'merienda');
-      const hasCena = state.log.some(i => i.meal === 'cena');
-
-      // Distribuir proteína y carbos entre comidas vacías
-      const openSlots = (!hasComida ? 1 : 0) + (!hasMerienda ? 0.5 : 0) + (!hasCena ? 1 : 0);
-      const divisor = Math.max(1, openSlots);
-
-      if (!hasComida) {
-        const pFood = getFoodById(sanitizeForFlareMode(v.comida.protein));
-        const cFood = getFoodById(v.comida.carb);
-        const pQty = Math.min(220, Math.max(100, Math.round(((remP / divisor) / (pFood.p / 100)) / 10) * 10));
-        const cQty = Math.min(300, Math.max(100, Math.round(((remC / divisor) / (cFood.c / 100)) / 10) * 10));
-        addOpt(pFood.id, pQty, 'comida');
-        addOpt(cFood.id, cQty, 'comida');
-        v.comida.veg.forEach(vg => addOpt(vg, 120, 'comida'));
-        const extraFood = getFoodById(sanitizeForFlareMode(v.comida.extra));
-        addOpt(extraFood.id, extraFood.defaultQty, 'comida');
-      }
-
-      if (!hasMerienda) {
-        const pFood = getFoodById(v.merienda.protein);
-        addOpt(v.merienda.protein, pFood.id === 'whey' ? 30 : 250, 'merienda');
-        addOpt(v.merienda.fruit, 100, 'merienda');
-        if (remC > 60) addOpt(v.merienda.carb, 100, 'merienda');
-        const extraFood = getFoodById(sanitizeForFlareMode(v.merienda.extra));
-        addOpt(extraFood.id, extraFood.defaultQty, 'merienda');
-      }
-
-      if (!hasCena) {
-        const cur = getTotals();
-        const leftP = Math.max(20, goals.p - cur.p);
-        const leftC = Math.max(0, goals.c - cur.c);
-        const omegaCovered = cur.tags.has('Omega-3');
-        let cenaProtId = sanitizeForFlareMode(v.cena.protein);
-        if (cenaProtId === 'salmon' && omegaCovered && (goals.f - cur.f) < 15) {
-          cenaProtId = 'merluza';
-        }
-        const pFood = getFoodById(cenaProtId);
-        const cFood = getFoodById(v.cena.carb);
-        const pQty = Math.min(220, Math.max(100, Math.round((leftP / (pFood.p / 100)) / 10) * 10));
-        addOpt(cenaProtId, pQty, 'cena');
-        if (leftC > 18) {
-          const cQty = Math.min(250, Math.max(80, Math.round((leftC / (cFood.c / 100)) / 10) * 10));
-          addOpt(v.cena.carb, cQty, 'cena');
-        }
-        v.cena.veg.forEach(vg => addOpt(vg, 150, 'cena'));
-        const extraFood = getFoodById(sanitizeForFlareMode(v.cena.extra));
-        addOpt(extraFood.id, extraFood.defaultQty, 'cena');
-      }
-
-      optimizerState = { active: true, variationIdx: idx, addedUids: added };
-      saveState();
-      renderAll();
-
-      const banner = document.getElementById('optimizerBanner');
-      document.getElementById('optimizerBannerTitle').textContent = `✨ ${v.title}${state.flareMode ? ' (Baja Histamina)' : ''}`;
-      document.getElementById('optimizerBannerDesc').textContent = `Se añadieron ${added.length} alimentos ajustados a tus macros y pilares pendientes.`;
-      banner.classList.remove('hidden');
-    }
-
-    function nextOptimizerVariation() {
-      runDayOptimizer((optimizerState.variationIdx + 1) % OPTIMIZER_VARIATIONS.length);
-    }
-
-    function undoOptimizer() {
-      if (optimizerState.addedUids.length > 0) {
-        state.log = state.log.filter(i => !optimizerState.addedUids.includes(i.uid));
-      }
-      optimizerState = { active: false, variationIdx: 0, addedUids: [] };
-      document.getElementById('optimizerBanner').classList.add('hidden');
-      saveState();
-      renderAll();
-      showToast('↩️ Recomendación deshecha');
-    }
-
-    // =========================================================================
-    // 8. MODALES, COPIA DE SEGURIDAD Y TOAST
-    // =========================================================================
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    function openBackupModal() {
-      syncWorkingStateIntoDays();
-      const dayKeys = Object.keys(state.days || {}).filter(k => {
-        const d = state.days[k];
-        return d && ((d.log && d.log.length > 0) || d.water > 0 || (d.supplementsTaken && d.supplementsTaken.length > 0));
-      });
-      document.getElementById('backupStats').innerHTML = `
-        <div>📅 <strong>Días con registro guardados:</strong> ${dayKeys.length}</div>
-        <div>🥗 <strong>Alimentos personalizados:</strong> ${state.customFoods.length}</div>
-        <div>💊 <strong>Suplementos personalizados:</strong> ${state.customSupplements.length}</div>
-      `;
-      const ta = document.getElementById('backupTextArea');
-      if (ta) ta.value = '';
-      openModal('backupModal');
-    }
-
-    function exportBackup() {
-      try {
-        syncWorkingStateIntoDays();
-        const dataStr = JSON.stringify(state, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `microbiota_backup_${getTodayKey()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('⬇️ Copia descargada (si iOS no la guarda, usa "Copiar al portapapeles")');
-      } catch (e) {
-        console.error('Error exportando copia:', e);
-        showToast('❌ No se pudo descargar. Usa "Copiar al portapapeles"');
-      }
-    }
-
-    function copyBackupText() {
-      try {
-        syncWorkingStateIntoDays();
-        const dataStr = JSON.stringify(state);
-        const ta = document.getElementById('backupTextArea');
-        ta.value = dataStr;
-        ta.focus();
-        ta.select();
-        ta.setSelectionRange(0, dataStr.length);
-        const ok = document.execCommand('copy');
-        if (ok) {
-          showToast('📋 Copia de seguridad copiada. Pégala en Apple Notas para guardarla.');
-        } else {
-          showToast('📋 Texto listo en el recuadro: selecciónalo y cópialo.');
-        }
-      } catch (e) {
-        console.error('Error copiando respaldo:', e);
-        showToast('❌ No se pudo copiar automáticamente');
-      }
-    }
-
-    function applyImportedBackupString(rawText) {
-      const cleaned = (rawText || '').trim();
-      if (!cleaned) {
-        showToast('Pega primero el texto de tu copia de seguridad');
-        return;
-      }
-      const parsed = JSON.parse(cleaned);
-      if (!parsed || typeof parsed !== 'object') throw new Error('Formato inválido');
-
-      // Compatibilidad con copias envueltas en { app, exportedAt, version, data: {...} } y formato plano
-      const payload = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
-
-      const restoredDays = (payload.days && typeof payload.days === 'object') ? payload.days : {};
-      // Compatibilidad con copias antiguas sin diccionario 'days'
-      if (Object.keys(restoredDays).length === 0 && Array.isArray(payload.log) && payload.log.length > 0) {
-        restoredDays[payload.currentDate || getTodayKey()] = {
-          mode: payload.mode || 'training',
-          log: payload.log,
-          water: payload.water || 0,
-          twoCoffees: !!payload.twoCoffees,
-          supplementsTaken: payload.supplementsTaken || [],
-          flareMode: !!payload.flareMode
-        };
-      }
-
-      // Asegurar que todos los días restaurados tienen el campo twoCoffees normalizado
-      Object.keys(restoredDays).forEach(k => {
-        if (restoredDays[k] && typeof restoredDays[k] === 'object') {
-          restoredDays[k].twoCoffees = !!restoredDays[k].twoCoffees;
-          if (!Array.isArray(restoredDays[k].log)) restoredDays[k].log = [];
-          if (!Array.isArray(restoredDays[k].supplementsTaken)) restoredDays[k].supplementsTaken = [];
-        }
-      });
-
-      state = {
-        ...state,
-        mode: payload.mode || state.mode,
-        activeMeal: payload.activeMeal || state.activeMeal,
-        activeCategory: payload.activeCategory || state.activeCategory,
-        flareMode: !!payload.flareMode,
-        plantsResetDate: payload.plantsResetDate || null,
-        customFoods: Array.isArray(payload.customFoods) ? payload.customFoods : state.customFoods,
-        customSupplements: Array.isArray(payload.customSupplements) ? payload.customSupplements : state.customSupplements,
-        collapsed: { ...state.collapsed, ...(payload.collapsed || {}) },
-        goals: {
-          training: { ...DEFAULT_GOALS.training, ...(payload.goals && payload.goals.training) },
-          rest:     { ...DEFAULT_GOALS.rest,     ...(payload.goals && payload.goals.rest) }
-        },
-        days: restoredDays
-      };
-
-      const targetDate = state.days[getTodayKey()] ? getTodayKey() : (Object.keys(state.days).sort().pop() || getTodayKey());
-      loadDayIntoWorkingState(targetDate);
-      saveState();
-      closeModal('backupModal');
-      renderAll();
-      const countDays = Object.keys(state.days).filter(k => state.days[k]?.log?.length > 0).length;
-      showToast(`✅ Copia restaurada (${countDays} día${countDays === 1 ? '' : 's'} recuperado${countDays === 1 ? '' : 's'})`);
-    }
-
-    function importBackup(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          applyImportedBackupString(e.target.result);
-        } catch (err) {
-          console.error('Error importando copia:', err);
-          showToast('❌ El archivo no contiene una copia válida');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function restoreFromBackupText() {
-      try {
-        const raw = document.getElementById('backupTextArea').value;
-        applyImportedBackupString(raw);
-      } catch (err) {
-        console.error('Error restaurando texto:', err);
-        showToast('❌ Texto JSON no válido. Revisa que esté copiado completo.');
-      }
-    }
-
-    function forceAppRefresh() {
-      saveState();
-      const cleanUrl = window.location.origin + window.location.pathname;
-      window.location.replace(`${cleanUrl}?v=${Date.now()}`);
-    }
-
-    function openGoalsModal() {
-      const g = state.goals[state.mode];
-      document.getElementById('goalsModalModeLabel').textContent = state.mode === 'training' ? 'Día de Entreno' : 'Día de Descanso';
-      document.getElementById('goalProtein').value = g.p;
-      document.getElementById('goalCarbs').value = g.c;
-      document.getElementById('goalFat').value = g.f;
-      document.getElementById('goalWater').value = g.water;
-      openModal('goalsModal');
-    }
-
-    function saveGoals() {
-      const p = Math.max(40, parseInt(document.getElementById('goalProtein').value, 10) || 140);
-      const c = Math.max(20, parseInt(document.getElementById('goalCarbs').value, 10) || 250);
-      const f = Math.max(20, parseInt(document.getElementById('goalFat').value, 10) || 80);
-      const water = Math.max(4, parseInt(document.getElementById('goalWater').value, 10) || 10);
-      state.goals[state.mode] = { p, c, f, water };
-      saveState();
-      closeModal('goalsModal');
-      renderAll();
-      showToast('✅ Objetivos actualizados');
-    }
-
-    function restoreDefaultGoals() {
-      state.goals[state.mode] = { ...DEFAULT_GOALS[state.mode] };
-      saveState();
-      closeModal('goalsModal');
-      renderAll();
-      showToast('🔄 Objetivos recomendados restaurados');
-    }
-
-    function openCustomFoodModal() {
-      openModal('customFoodModal');
-    }
-
-    function saveCustomFood() {
-      const name = document.getElementById('cfName').value.trim();
-      if (!name) return showToast('Escribe un nombre para el alimento');
-      const newFood = {
-        id: 'custom-' + Date.now(),
-        name,
-        cat: document.getElementById('cfCategory').value,
-        kcal: parseFloat(document.getElementById('cfKcal').value) || 0,
-        p: parseFloat(document.getElementById('cfP').value) || 0,
-        c: parseFloat(document.getElementById('cfC').value) || 0,
-        f: parseFloat(document.getElementById('cfF').value) || 0,
-        unit: 'g',
-        defaultQty: parseFloat(document.getElementById('cfDefaultQty').value) || 100,
-        step: 25,
-        tags: []
-      };
-      state.customFoods.push(newFood);
-      saveState();
-      closeModal('customFoodModal');
-      document.getElementById('cfName').value = '';
-      renderCatalog();
-      showToast(`✅ "${name}" añadido al catálogo`);
-    }
-
-    function openCustomSupModal() {
-      openModal('customSupModal');
-    }
-
-    function saveCustomSup() {
-      const name = document.getElementById('csName').value.trim();
-      if (!name) return showToast('Escribe el nombre del suplemento');
-      const dose = document.getElementById('csDose').value.trim() || '1 dosis';
-      const tag = document.getElementById('csTag').value;
-      const newSup = {
-        id: 'csup-' + Date.now(),
-        name,
-        dose,
-        icon: '💊',
-        tags: tag ? [tag] : [],
-        note: tag ? `Cubre ${tag}` : 'Suplemento personal'
-      };
-      state.customSupplements.push(newSup);
-      state.supplementsTaken.push(newSup.id);
-      saveState();
-      closeModal('customSupModal');
-      document.getElementById('csName').value = '';
-      document.getElementById('csDose').value = '';
-      renderAll();
-      showToast(`💊 "${name}" añadido y marcado`);
-    }
-
-    function openResetModal() {
-      openModal('resetModal');
-    }
-
-    function confirmResetDay() {
-      state.log = [];
-      state.water = 0;
-      state.twoCoffees = false;
-      state.supplementsTaken = [];
-      optimizerState = { active: false, variationIdx: 0, addedUids: [] };
-      document.getElementById('optimizerBanner').classList.add('hidden');
-      saveState();
-      closeModal('resetModal');
-      renderAll();
-      showToast('🗑️ Registro de este día reiniciado');
-    }
-
-    function showToast(msg, undoCallback = null) {
+    function showToast(msg, onUndo) {
       const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toastMessage');
       const undoBtn = document.getElementById('toastUndoBtn');
-
-      msgEl.textContent = msg;
-      lastUndoAction = undoCallback;
-
-      if (undoCallback) {
+      document.getElementById('toastMessage').textContent = msg;
+      if (onUndo) {
         undoBtn.classList.remove('hidden');
-        undoBtn.onclick = () => {
-          if (lastUndoAction) lastUndoAction();
-          toast.classList.add('hidden');
-          toast.classList.remove('flex');
-        };
+        undoBtn.onclick = () => { onUndo(); toast.classList.add('hidden'); };
       } else {
         undoBtn.classList.add('hidden');
+        undoBtn.onclick = null;
       }
-
       toast.classList.remove('hidden');
       toast.classList.add('flex');
-
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
-      }, undoCallback ? 5500 : 2800);
+      }, 3500);
     }
 
     // =========================================================================
-    // 9. INICIALIZACIÓN
+    // 10. INICIALIZACIÓN
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
